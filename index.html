@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Özel Kasa" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" />
+  <title>Özel Bulut Kasa</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --card: #111827;
+      --card-2: #1a2333;
+      --border: #26334d;
+      --primary: #3b82f6;
+      --primary-active: #2563eb;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 76px) 14px;
+      min-height: 100vh;
+    }
+    .container { max-width: 560px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+    p.sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; line-height: 1.45; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; font-weight: 500; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; padding: 12px 13px; border-radius: 11px;
+      border: 1px solid var(--border); background: #060911; color: var(--text);
+      font-size: 15px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    button {
+      width: 100%; padding: 13px; border-radius: 11px; border: none;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 600;
+      cursor: pointer; margin-top: 12px; transition: transform 0.1s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.98); background: var(--primary-active); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .top-actions { display: flex; gap: 6px; }
+    .mini-btn { width: auto; margin: 0; padding: 8px 11px; font-size: 12px; border-radius: 9px; }
+    .bar-bg { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin: 8px 0 5px; }
+    .bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.25s; }
+    .bar-fill.upload { background: var(--primary); }
+    .meta-row { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .upload-box {
+      border: 2px dashed var(--border); border-radius: 14px; padding: 18px 14px;
+      text-align: center; cursor: pointer; background: rgba(59, 130, 246, 0.05);
+    }
+    .upload-box strong { display: block; font-size: 15px; margin-bottom: 4px; color: #93c5fd; }
+    .upload-box span { font-size: 12px; color: var(--muted); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 500;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .tile {
+      position: relative; aspect-ratio: 1 / 1; background: #060911;
+      border: 1px solid var(--border); border-radius: 11px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      cursor: pointer; padding: 6px; text-align: center; user-select: none;
+    }
+    .tile.selected { border: 2.5px solid var(--primary); }
+    .tile.selected::after {
+      content: "✓"; position: absolute; top: 6px; left: 6px; width: 22px; height: 22px;
+      background: var(--primary); color: #fff; border-radius: 50%; font-size: 13px;
+      font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 2;
+    }
+    .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tile-badge {
+      position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.75);
+      color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 600; z-index: 2;
+    }
+    .tile-name {
+      font-size: 11px; color: var(--text); word-break: break-word;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .tile-size { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .status { font-size: 12px; margin-top: 10px; text-align: center; color: #93c5fd; min-height: 16px; }
+    .error { color: #fca5a5; }
+    .hidden { display: none !important; }
+    .batch-bar {
+      position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px);
+      max-width: 536px; margin: 0 auto; background: #162033; border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    .modal {
+      position: fixed; inset: 0; background: rgba(4, 7, 13, 0.95);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 16px; z-index: 99;
+    }
+    .modal-box { width: 100%; max-width: 440px; text-align: center; }
+    .modal img, .modal video { max-width: 100%; max-height: 62vh; border-radius: 12px; background: #000; }
+    .modal-title { font-size: 13px; color: var(--muted); margin: 10px 0 12px; word-break: break-all; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modal-actions .full { grid-column: span 2; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 1. İLK KURULUM EKRANI -->
+  <div id="setupView" class="card hidden">
+    <h1>🔐 Kasa Kurulumu</h1>
+    <p class="sub">API anahtarların belirleyeceğin şifre ile AES-256-GCM olarak yalnızca bu telefona şifrelenir. GitHub sunucularına hiçbir veri gitmez.</p>
+
+    <label>Kasa Giriş Şifresi (En az 6 karakter)</label>
+    <input type="password" id="setupPass" placeholder="Güçlü bir şifre veya PIN belirle" />
+    <label>Backblaze Key ID</label>
+    <input type="text" id="setupKeyId" placeholder="005..." autocapitalize="off" autocomplete="off" />
+    <label>Backblaze Application Key</label>
+    <input type="password" id="setupAppKey" placeholder="K005..." autocomplete="off" />
+    <label>Bucket Name</label>
+    <input type="text" id="setupBucketName" placeholder="furkan-kasa-2026" autocapitalize="off" autocomplete="off" />
+    <label>S3 Endpoint (Buckets sayfasındaki Endpoint adresi)</label>
+    <input type="text" id="setupEndpoint" placeholder="s3.eu-central-003.backblazeb2.com" autocapitalize="off" autocomplete="off" />
+
+    <button id="setupBtn" onclick="saveSetup()">Kasayı Şifrele ve Başlat</button>
+    <button class="secondary" onclick="toggleRestoreBox()">Şifreli Yedek Metniyle Geri Yükle</button>
+
+    <div id="restoreBox" class="hidden" style="margin-top:12px;">
+      <label>Daha Önce Aldığın KASA-... Yedeğini Yapıştır</label>
+      <textarea id="restoreInput" rows="3" placeholder="KASA-eyJ..."></textarea>
+      <button onclick="importBackup()">Yedeği İçeri Aktar</button>
+    </div>
+
+    <div id="setupStatus" class="status error"></div>
+  </div>
+
+  <!-- 2. KİLİT EKRANI -->
+  <div id="lockView" class="card hidden">
+    <h1>🔒 Kasa Kilitli</h1>
+    <p class="sub">Dosyalarına erişmek için kasa şifreni gir.</p>
+    <input type="password" id="unlockPass" placeholder="Kasa Şifresi" onkeyup="if(event.key==='Enter') unlockVault()" />
+    <button id="unlockBtn" onclick="unlockVault()">Kilidi Aç</button>
+    <button class="danger" onclick="resetVault()" style="margin-top:10px;font-size:12px;padding:10px;">Bu Telefondaki Anahtarları Sıfırla</button>
+    <div id="lockStatus" class="status error"></div>
+  </div>
+
+  <!-- 3. ANA KASA EKRANI -->
+  <div id="vaultView" class="hidden">
+    <div class="topbar">
+      <h1 style="margin:0;">🛡️ Özel Kasa</h1>
+      <div class="top-actions">
+        <button class="secondary mini-btn" onclick="copyBackup()">Yedek Al</button>
+        <button class="secondary mini-btn" onclick="lockVault()">Kilitle</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="meta-row">
+        <span>Ücretsiz Depolama (10 GB)</span>
+        <span id="quotaLabel">Hesaplanıyor...</span>
+      </div>
+      <div class="bar-bg"><div id="quotaFill" class="bar-fill"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="row-2">
+        <div>
+          <label style="margin-top:0;">Hedef Klasör</label>
+          <select id="folderSelect" onchange="toggleCustomFolder()">
+            <option value="Genel">Genel</option>
+            <option value="Fotograflar">Fotoğraflar</option>
+            <option value="Belgeler">Belgeler</option>
+            <option value="Ozel">Özel</option>
+            <option value="__new__">+ Yeni Klasör...</option>
+          </select>
+        </div>
+        <div id="customFolderWrap" class="hidden">
+          <label style="margin-top:0;">Yeni Klasör Adı</label>
+          <input type="text" id="customFolderInput" placeholder="Örn: Tatil2026" />
+        </div>
+      </div>
+
+      <input type="file" id="fileInput" multiple class="hidden" onchange="uploadFiles(this.files)" />
+      <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+        <strong>+ Fotoğraf, Video veya Dosya Seç</strong>
+        <span>Orijinal kalitede yüklenir (Seçenekler'den "Mevcut" seç)</span>
+      </div>
+
+      <div id="uploadProgressWrap" class="hidden" style="margin-top:10px;">
+        <div class="bar-bg"><div id="uploadFill" class="bar-fill upload"></div></div>
+        <div class="meta-row">
+          <span id="uploadFileLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Hazırlanıyor...</span>
+          <span id="uploadPctLabel">0%</span>
+        </div>
+      </div>
+      <div id="vaultStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;">
+        <strong style="font-size:15px;">Dosyalar (<span id="fileCount">0</span>)</strong>
+        <div class="top-actions">
+          <button id="selectModeBtn" class="secondary mini-btn" onclick="toggleSelectMode()">Seç</button>
+          <button class="secondary mini-btn" onclick="loadFiles()">Yenile</button>
+        </div>
+      </div>
+
+      <input type="text" id="searchInput" placeholder="Dosya adı ara..." oninput="renderGallery()" style="margin-bottom:10px;" />
+      <div id="folderChips" class="chips"></div>
+      <div id="galleryGrid" class="grid"></div>
+      <p id="emptyMsg" class="sub hidden" style="text-align:center;margin:14px 0 4px;">Gösterilecek dosya bulunamadı.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOPLU İŞLEM ALT ÇUBUĞU -->
+<div id="batchBar" class="batch-bar hidden">
+  <span id="batchCountLabel" style="font-size:13px;font-weight:600;">0 seçili</span>
+  <div class="top-actions">
+    <button class="mini-btn" onclick="batchSaveToGallery()">📲 Galeriye Kaydet</button>
+    <button class="danger mini-btn" onclick="batchDeleteFiles()">Sil</button>
+  </div>
+</div>
+
+<!-- ÖNİZLEME VE GALERİYE KAYDETME PENCERESİ -->
+<div id="previewModal" class="modal hidden">
+  <div class="modal-box">
+    <div id="previewContent"></div>
+    <div id="previewTitle" class="modal-title"></div>
+    <div class="modal-actions">
+      <button id="saveGalleryBtn" class="full" onclick="saveActiveToGallery()">📲 Galeriye Kaydet / Paylaş</button>
+      <button class="danger" onclick="deleteActiveFile()">Sunucudan Sil</button>
+      <button class="secondary" onclick="closePreview()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CHUNK_SIZE = 10 * 1024 * 1024; // 10 MB parçalı yükleme
+  const LARGE_FILE_THRESHOLD = 20 * 1024 * 1024; // 20 MB üstü videolar parçalı gider
+  const MAX_FREE_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB
+
+  let creds = null;
+  let allFiles = [];
+  let totalUsedBytes = 0;
+  let thumbMap = new Map();
+  let thumbBlobCache = new Map();
+  let activeFolderFilter = 'Tümü';
+  let selectMode = false;
+  let selectedKeys = new Set();
+
+  let activeFile = null;
+  let activeFileObj = null;
+  let activeBlobUrl = null;
+  let idleTimer = null;
+  let isUploading = false;
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const img = entry.target;
+        observer.unobserve(img);
+        loadThumbImage(img);
+      }
+    });
+  }, { rootMargin: '180px' });
+
+  window.onload = () => {
+    generateAppIcon();
+    if (localStorage.getItem('vault_cipher')) {
+      show('lockView');
+    } else {
+      show('setupView');
+    }
+    ['touchstart', 'click', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+  };
+
+  function generateAppIcon() {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 180; c.height = 180;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 180, 180);
+      grad.addColorStop(0, '#1e3a8a');
+      grad.addColorStop(1, '#090d16');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 180, 180);
+      ctx.beginPath();
+      ctx.arc(90, 74, 26, Math.PI, 0);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#93c5fd';
+      ctx.stroke();
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillRect(52, 74, 76, 62);
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(90, 102, 8, 0, Math.PI * 2);
+      ctx.fill();
+      document.getElementById('appleTouchIcon').href = c.toDataURL('image/png');
+    } catch (_) {}
+  }
+
+  function resetIdleTimer() {
+    if (!creds || isUploading) return;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      lockVault();
+      document.getElementById('lockStatus').textContent = 'Güvenlik nedeniyle 5 dakika hareketsizlik sonrası kilitlendi.';
+    }, 5 * 60 * 1000);
+  }
+
+  function show(id) {
+    ['setupView', 'lockView', 'vaultView'].forEach(v => document.getElementById(v).classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function toggleRestoreBox() {
+    document.getElementById('restoreBox').classList.toggle('hidden');
+  }
+
+  function toggleCustomFolder() {
+    const val = document.getElementById('folderSelect').value;
+    document.getElementById('customFolderWrap').classList.toggle('hidden', val !== '__new__');
+  }
+
+  function getTargetFolder() {
+    const val = document.getElementById('folderSelect').value;
+    if (val === '__new__') {
+      const custom = document.getElementById('customFolderInput').value.trim().replace(/[\/\\]/g, '-');
+      return custom || 'Genel';
+    }
+    return val;
+  }
+
+  function getMimeType(fileName, fallbackType = '') {
+    if (fallbackType && fallbackType !== 'application/octet-stream' && fallbackType !== 'binary/octet-stream') {
+      return fallbackType;
+    }
+    const ext = (fileName.split('.').pop() || '').toLowerCase();
+    const map = {
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif',
+      webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp',
+      mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/x-m4v', avi: 'video/x-msvideo',
+      mkv: 'video/x-matroska', webm: 'video/webm', '3gp': 'video/3gpp',
+      pdf: 'application/pdf', txt: 'text/plain', zip: 'application/zip'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+
+  // --- AWS SIGNATURE V4 (S3-UYUMLU BACKBLAZE B2) ---
+  function rfc3986(str) {
+    return encodeURIComponent(str).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  }
+
+  function encodeS3Key(key) {
+    return key.split('/').map(rfc3986).join('/');
+  }
+
+  function buildCanonicalQuery(params) {
+    return Object.keys(params).sort().map(k => `${rfc3986(k)}=${rfc3986(params[k])}`).join('&');
+  }
+
+  async function hmacRaw(key, msg) {
+    const rawKey = typeof key === 'string' ? new TextEncoder().encode(key) : key;
+    const cryptoKey = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    return crypto.subtle.sign('HMAC', cryptoKey, new TextEncoder().encode(msg));
+  }
+
+  async function hmacHex(key, msg) {
+    const buf = await hmacRaw(key, msg);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function getAmzDates() {
+    const iso = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
+    return { amzDate: iso, dateStamp: iso.slice(0, 8) };
+  }
+
+  async function getSigningKey(secretKey, dateStamp, region) {
+    const kDate = await hmacRaw('AWS4' + secretKey, dateStamp);
+    const kRegion = await hmacRaw(kDate, region);
+    const kService = await hmacRaw(kRegion, 's3');
+    return hmacRaw(kService, 'aws4_request');
+  }
+
+  async function signS3Request(method, keyPath, queryParams = {}, extraHeaders = {}) {
+    const { amzDate, dateStamp } = getAmzDates();
+    const canonicalUri = keyPath ? `/${rfc3986(creds.bucketName)}/${encodeS3Key(keyPath)}` : `/${rfc3986(creds.bucketName)}`;
+    const canonicalQuery = buildCanonicalQuery(queryParams);
+    const payloadHash = 'UNSIGNED-PAYLOAD';
+
+    const headersToSign = {
+      host: creds.endpoint,
+      'x-amz-content-sha256': payloadHash,
+      'x-amz-date': amzDate
+    };
+    Object.entries(extraHeaders).forEach(([k, v]) => {
+      headersToSign[k.toLowerCase()] = String(v).trim();
+    });
+
+    const sortedHeaderNames = Object.keys(headersToSign).sort();
+    const canonicalHeaders = sortedHeaderNames.map(k => `${k}:${headersToSign[k]}\n`).join('');
+    const signedHeaders = sortedHeaderNames.join(';');
+
+    const canonicalRequest = [
+      method,
+      canonicalUri,
+      canonicalQuery,
+      canonicalHeaders,
+      signedHeaders,
+      payloadHash
+    ].join('\n');
+
+    const scope = `${dateStamp}/${creds.region}/s3/aws4_request`;
+    const stringToSign = [
+      'AWS4-HMAC-SHA256',
+      amzDate,
+      scope,
+      await sha256Hex(canonicalRequest)
+    ].join('\n');
+
+    const signingKey = await getSigningKey(creds.appKey, dateStamp, creds.region);
+    const signature = await hmacHex(signingKey, stringToSign);
+
+    const outHeaders = {
+      'Authorization': `AWS4-HMAC-SHA256 Credential=${creds.keyId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
+      'x-amz-date': amzDate,
+      'x-amz-content-sha256': payloadHash
+    };
+    Object.entries(extraHeaders).forEach(([k, v]) => {
+      outHeaders[k] = v;
+    });
+
+    const url = `https://${creds.endpoint}${canonicalUri}${canonicalQuery ? '?' + canonicalQuery : ''}`;
+    return { url, headers: outHeaders };
+  }
+
+  async function getPresignedGetUrl(keyPath, expiresSec = 3600) {
+    const { amzDate, dateStamp } = getAmzDates();
+    const canonicalUri = `/${rfc3986(creds.bucketName)}/${encodeS3Key(keyPath)}`;
+    const scope = `${dateStamp}/${creds.region}/s3/aws4_request`;
+    const queryParams = {
+      'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
+      'X-Amz-Credential': `${creds.keyId}/${scope}`,
+      'X-Amz-Date': amzDate,
+      'X-Amz-Expires': String(expiresSec),
+      'X-Amz-SignedHeaders': 'host'
+    };
+    const canonicalQuery = buildCanonicalQuery(queryParams);
+    const canonicalRequest = [
+      'GET',
+      canonicalUri,
+      canonicalQuery,
+      `host:${creds.endpoint}\n`,
+      'host',
+      'UNSIGNED-PAYLOAD'
+    ].join('\n');
+
+    const stringToSign = [
+      'AWS4-HMAC-SHA256',
+      amzDate,
+      scope,
+      await sha256Hex(canonicalRequest)
+    ].join('\n');
+
+    const signingKey = await getSigningKey(creds.appKey, dateStamp, creds.region);
+    const signature = await hmacHex(signingKey, stringToSign);
+    return `https://${creds.endpoint}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
+  }
+
+  // --- ŞİFRELEME VE OTURUM YÖNETİMİ ---
+  async function deriveKey(password, salt) {
+    const mat = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' },
+      mat,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function saveSetup() {
+    const pass = document.getElementById('setupPass').value.trim();
+    const keyId = document.getElementById('setupKeyId').value.trim();
+    const appKey = document.getElementById('setupAppKey').value.trim();
+    const bucketName = document.getElementById('setupBucketName').value.trim();
+    const rawEndpoint = document.getElementById('setupEndpoint').value.trim();
+    const status = document.getElementById('setupStatus');
+
+    const endpoint = rawEndpoint.replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase();
+    const regionMatch = endpoint.match(/^s3\.([a-z0-9-]+)\.backblazeb2\.com$/);
+
+    if (pass.length < 6 || !keyId || !appKey || !bucketName || !regionMatch) {
+      status.textContent = 'Bilgileri kontrol et: Şifre en az 6 karakter olmalı ve Endpoint "s3.bolge.backblazeb2.com" biçiminde olmalı.';
+      return;
+    }
+
+    const region = regionMatch[1];
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pass, salt);
+    const payload = JSON.stringify({ keyId, appKey, bucketName, endpoint, region });
+    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
+
+    localStorage.setItem('vault_salt', btoa(String.fromCharCode(...salt)));
+    localStorage.setItem('vault_iv', btoa(String.fromCharCode(...iv)));
+    localStorage.setItem('vault_cipher', btoa(String.fromCharCode(...new Uint8Array(cipher))));
+    localStorage.removeItem('vault_fail_count');
+    localStorage.removeItem('vault_lock_until');
+
+    document.getElementById('unlockPass').value = pass;
+    await unlockVault();
+  }
+
+  function copyBackup() {
+    const bundle = {
+      s: localStorage.getItem('vault_salt'),
+      i: localStorage.getItem('vault_iv'),
+      c: localStorage.getItem('vault_cipher')
+    };
+    const token = 'KASA-' + btoa(JSON.stringify(bundle));
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(token).then(() => {
+        showStatus('Şifreli anahtar yedeği kopyalandı! Apple Notlar\'da kilitli bir nota yapıştır.');
+      }).catch(() => prompt('Bu şifreli yedeği kopyala:', token));
+    } else {
+      prompt('Bu şifreli yedeği kopyala:', token);
+    }
+  }
+
+  function importBackup() {
+    const raw = document.getElementById('restoreInput').value.trim();
+    const status = document.getElementById('setupStatus');
+    try {
+      if (!raw.startsWith('KASA-')) throw new Error('Geçersiz yedek formatı.');
+      const parsed = JSON.parse(atob(raw.slice(5)));
+      if (!parsed.s || !parsed.i || !parsed.c) throw new Error('Eksik yedek verisi.');
+      localStorage.setItem('vault_salt', parsed.s);
+      localStorage.setItem('vault_iv', parsed.i);
+      localStorage.setItem('vault_cipher', parsed.c);
+      show('lockView');
+      document.getElementById('lockStatus').textContent = 'Yedek yüklendi! Şimdi kasa şifreni gir.';
+    } catch (e) {
+      status.textContent = 'Yedek okunamadı: ' + e.message;
+    }
+  }
+
+  async function unlockVault() {
+    const status = document.getElementById('lockStatus');
+    const lockUntil = parseInt(localStorage.getItem('vault_lock_until') || '0', 10);
+    if (Date.now() < lockUntil) {
+      const sec = Math.ceil((lockUntil - Date.now()) / 1000);
+      status.textContent = `Çok fazla hatalı deneme. ${sec} saniye sonra tekrar dene.`;
+      return;
+    }
+
+    const pass = document.getElementById('unlockPass').value;
+    const btn = document.getElementById('unlockBtn');
+    status.textContent = 'Şifre çözülüyor ve sunucuya bağlanılıyor...';
+    btn.disabled = true;
+
+    try {
+      const salt = Uint8Array.from(atob(localStorage.getItem('vault_salt')), c => c.charCodeAt(0));
+      const iv = Uint8Array.from(atob(localStorage.getItem('vault_iv')), c => c.charCodeAt(0));
+      const cipher = Uint8Array.from(atob(localStorage.getItem('vault_cipher')), c => c.charCodeAt(0));
+
+      const key = await deriveKey(pass, salt);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      creds = JSON.parse(new TextDecoder().decode(plainBuf));
+
+      const ok = await loadFiles(true);
+      if (!ok) {
+        creds = null;
+        return;
+      }
+
+      localStorage.removeItem('vault_fail_count');
+      localStorage.removeItem('vault_lock_until');
+      document.getElementById('unlockPass').value = '';
+      status.textContent = '';
+      show('vaultView');
+      resetIdleTimer();
+    } catch (err) {
+      creds = null;
+      if (err.name === 'OperationError') {
+        const fails = parseInt(localStorage.getItem('vault_fail_count') || '0', 10) + 1;
+        localStorage.setItem('vault_fail_count', String(fails));
+        if (fails >= 5) {
+          localStorage.setItem('vault_lock_until', String(Date.now() + 60000));
+          status.textContent = 'Hatalı şifre! Güvenlik nedeniyle 60 saniye kilitlendi.';
+        } else if (fails >= 3) {
+          localStorage.setItem('vault_lock_until', String(Date.now() + 15000));
+          status.textContent = 'Hatalı şifre! 15 saniye bekleme süresi başladı.';
+        } else {
+          status.textContent = `Hatalı kasa şifresi! (${fails}/5)`;
+        }
+      } else {
+        status.textContent = 'Bağlantı hatası: API anahtarlarını ve Bucket CORS ayarını kontrol et.';
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function lockVault() {
+    creds = null;
+    allFiles = [];
+    selectMode = false;
+    selectedKeys.clear();
+    updateBatchBar();
+    thumbMap.clear();
+    thumbBlobCache.forEach(url => URL.revokeObjectURL(url));
+    thumbBlobCache.clear();
+    closePreview();
+    clearTimeout(idleTimer);
+    show('lockView');
+  }
+
+  function resetVault() {
+    if (confirm('Bu telefondaki şifreli anahtarlar silinecek (sunucudaki dosyaların güvende kalır). Devam edilsin mi?')) {
+      localStorage.clear();
+      location.reload();
+    }
+  }
+
+  // --- DOSYA LİSTELEME VE GALERİ ---
+  async function loadFiles(isInitialAuth = false) {
+    if (!isInitialAuth) showStatus('Sunucu taranıyor...');
+    try {
+      let rawFiles = [];
+      let token = null;
+      do {
+        const params = { 'list-type': '2', 'max-keys': '1000' };
+        if (token) params['continuation-token'] = token;
+        const signed = await signS3Request('GET', '', params);
+        const res = await fetch(signed.url, { headers: signed.headers });
+        if (!res.ok) throw new Error(`Sunucu erişim hatası (${res.status}). Anahtarları ve CORS ayarını kontrol et.`);
+
+        const xmlText = await res.text();
+        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        const contents = doc.getElementsByTagName('Contents');
+        for (let i = 0; i < contents.length; i++) {
+          const key = contents[i].getElementsByTagName('Key')[0]?.textContent || '';
+          const size = parseInt(contents[i].getElementsByTagName('Size')[0]?.textContent || '0', 10);
+          const mod = contents[i].getElementsByTagName('LastModified')[0]?.textContent || '';
+          rawFiles.push({ key, size, lastModified: mod ? new Date(mod).getTime() : 0 });
+        }
+        const isTrunc = doc.getElementsByTagName('IsTruncated')[0]?.textContent === 'true';
+        token = isTrunc ? doc.getElementsByTagName('NextContinuationToken')[0]?.textContent : null;
+      } while (token);
+
+      totalUsedBytes = 0;
+      thumbMap.clear();
+      const userFiles = [];
+
+      rawFiles.forEach(f => {
+        totalUsedBytes += f.size;
+        if (f.key.startsWith('.thumbs/')) {
+          const baseKey = f.key.slice(8).replace(/\.jpg$/, '');
+          thumbMap.set(baseKey, f.key);
+        } else {
+          userFiles.push(f);
+        }
+      });
+
+      userFiles.sort((a, b) => b.lastModified - a.lastModified);
+
+      const pct = Math.min(100, (totalUsedBytes / MAX_FREE_BYTES) * 100).toFixed(1);
+      document.getElementById('quotaLabel').textContent = `${formatSize(totalUsedBytes)} / 10 GB (%${pct})`;
+      document.getElementById('quotaFill').style.width = `${pct}%`;
+
+      allFiles = userFiles;
+      document.getElementById('fileCount').textContent = allFiles.length;
+      buildFolderChips();
+      renderGallery();
+      if (!isInitialAuth) showStatus('');
+      return true;
+    } catch (e) {
+      if (isInitialAuth) {
+        document.getElementById('lockStatus').textContent = e.message;
+      } else {
+        showStatus(e.message, true);
+      }
+      return false;
+    }
+  }
+
+  function parseFileMeta(file) {
+    const parts = file.key.split('/');
+    let folder = 'Genel';
+    let rawBase = file.key;
+    if (parts.length >= 3 && parts[0] === 'albums') {
+      folder = parts[1];
+      rawBase = parts.slice(2).join('/');
+    }
+    const cleanName = rawBase.replace(/^\d+_[a-z0-9]{4}_/, '').replace(/^\d+_/, '');
+    const mime = getMimeType(cleanName);
+    return { folder, rawBase, cleanName, mime };
+  }
+
+  function buildFolderChips() {
+    const folders = new Set(['Tümü']);
+    allFiles.forEach(f => folders.add(parseFileMeta(f).folder));
+    if (!folders.has(activeFolderFilter)) activeFolderFilter = 'Tümü';
+
+    const chipsEl = document.getElementById('folderChips');
+    chipsEl.innerHTML = '';
+    folders.forEach(folder => {
+      const chip = document.createElement('div');
+      chip.className = 'chip' + (folder === activeFolderFilter ? ' active' : '');
+      chip.textContent = folder;
+      chip.onclick = () => {
+        activeFolderFilter = folder;
+        buildFolderChips();
+        renderGallery();
+      };
+      chipsEl.appendChild(chip);
+    });
+  }
+
+  function toggleSelectMode() {
+    selectMode = !selectMode;
+    selectedKeys.clear();
+    document.getElementById('selectModeBtn').textContent = selectMode ? 'İptal' : 'Seç';
+    updateBatchBar();
+    renderGallery();
+  }
+
+  function updateBatchBar() {
+    const bar = document.getElementById('batchBar');
+    if (!selectMode || selectedKeys.size === 0) {
+      bar.classList.add('hidden');
+    } else {
+      bar.classList.remove('hidden');
+      document.getElementById('batchCountLabel').textContent = `${selectedKeys.size} dosya seçili`;
+    }
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('galleryGrid');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    grid.innerHTML = '';
+
+    const filtered = allFiles.filter(f => {
+      const meta = parseFileMeta(f);
+      const matchFolder = activeFolderFilter === 'Tümü' || meta.folder === activeFolderFilter;
+      const matchQuery = !query || meta.cleanName.toLowerCase().includes(query);
+      return matchFolder && matchQuery;
+    });
+
+    if (filtered.length === 0) {
+      emptyMsg.classList.remove('hidden');
+      return;
+    }
+    emptyMsg.classList.add('hidden');
+
+    filtered.forEach(file => {
+      const meta = parseFileMeta(file);
+      const tile = document.createElement('div');
+      tile.className = 'tile' + (selectedKeys.has(file.key) ? ' selected' : '');
+
+      tile.onclick = () => {
+        if (selectMode) {
+          if (selectedKeys.has(file.key)) selectedKeys.delete(file.key);
+          else selectedKeys.add(file.key);
+          tile.classList.toggle('selected');
+          updateBatchBar();
+        } else {
+          openFile(file);
+        }
+      };
+
+      const isVideo = meta.mime.startsWith('video/');
+      const thumbKey = thumbMap.get(meta.rawBase);
+
+      if (thumbKey) {
+        const img = document.createElement('img');
+        img.dataset.thumbKey = thumbKey;
+        tile.appendChild(img);
+        observer.observe(img);
+      } else {
+        tile.innerHTML = `<div class="tile-name">${escapeHtml(meta.cleanName)}</div><div class="tile-size">${formatSize(file.size)}</div>`;
+      }
+
+      if (isVideo) {
+        const badge = document.createElement('div');
+        badge.className = 'tile-badge';
+        badge.textContent = 'VIDEO';
+        tile.appendChild(badge);
+      }
+
+      grid.appendChild(tile);
+    });
+  }
+
+  async function loadThumbImage(imgEl) {
+    const thumbKey = imgEl.dataset.thumbKey;
+    if (!thumbKey || !creds) return;
+    if (thumbBlobCache.has(thumbKey)) {
+      imgEl.src = thumbBlobCache.get(thumbKey);
+      return;
+    }
+    try {
+      const signed = await signS3Request('GET', thumbKey);
+      const res = await fetch(signed.url, { headers: signed.headers });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      thumbBlobCache.set(thumbKey, objUrl);
+      imgEl.src = objUrl;
+    } catch (_) {}
+  }
+
+  // --- YÜKLEME MİMARİSİ (TEKİL + BÜYÜK VİDEO PARÇALI YÜKLEME) ---
+  async function createThumbnailBlob(file, mime) {
+    if (!mime.startsWith('image/')) return null;
+    try {
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(file, { resizeWidth: 320, resizeQuality: 'medium' });
+      } catch (_) {
+        bitmap = await createImageBitmap(file);
+      }
+      const maxDim = 320;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      return await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.68));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function xhrSend(method, url, headers, body, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(method, url, true);
+      Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+      if (onProgress) {
+        xhr.upload.onprogress = e => {
+          if (e.lengthComputable) onProgress(e.loaded, e.total);
+        };
+      }
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve({ status: xhr.status, text: xhr.responseText, etag: xhr.getResponseHeader('ETag') });
+        } else {
+          reject(new Error(`Yükleme hatası (${xhr.status})`));
+        }
+      };
+      xhr.onerror = () => reject(new Error('Ağ bağlantısı kesildi.'));
+      xhr.send(body);
+    });
+  }
+
+  async function uploadSingleS3(keyPath, blobOrFile, contentType, onProgress) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const signed = await signS3Request('PUT', keyPath, {}, { 'Content-Type': contentType });
+        return await xhrSend('PUT', signed.url, signed.headers, blobOrFile, (loaded, total) => {
+          if (onProgress) onProgress(Math.round((loaded / total) * 100));
+        });
+      } catch (err) {
+        if (attempt === 2) throw err;
+      }
+    }
+  }
+
+  async function uploadMultipartS3(keyPath, file, contentType, onProgress) {
+    const initSigned = await signS3Request('POST', keyPath, { uploads: '' }, { 'Content-Type': contentType });
+    const initRes = await fetch(initSigned.url, { method: 'POST', headers: initSigned.headers });
+    if (!initRes.ok) throw new Error(`Parçalı yükleme başlatılamadı (${initRes.status})`);
+    const initXml = new DOMParser().parseFromString(await initRes.text(), 'text/xml');
+    const uploadId = initXml.getElementsByTagName('UploadId')[0]?.textContent;
+    if (!uploadId) throw new Error('UploadId alınamadı.');
+
+    const totalParts = Math.ceil(file.size / CHUNK_SIZE);
+    const partsXml = [];
+
+    try {
+      for (let partNum = 1; partNum <= totalParts; partNum++) {
+        const start = (partNum - 1) * CHUNK_SIZE;
+        const end = Math.min(file.size, start + CHUNK_SIZE);
+        const chunkBlob = file.slice(start, end);
+
+        let partDone = false;
+        for (let attempt = 1; attempt <= 2 && !partDone; attempt++) {
+          try {
+            const partSigned = await signS3Request('PUT', keyPath, {
+              partNumber: String(partNum),
+              uploadId
+            });
+            const res = await xhrSend('PUT', partSigned.url, partSigned.headers, chunkBlob, (loaded) => {
+              if (onProgress) {
+                const overall = Math.min(100, Math.round(((start + loaded) / file.size) * 100));
+                onProgress(overall);
+              }
+            });
+            const etag = res.etag || '';
+            partsXml.push(`<Part><PartNumber>${partNum}</PartNumber>${etag ? `<ETag>${etag}</ETag>` : ''}</Part>`);
+            partDone = true;
+          } catch (err) {
+            if (attempt === 2) throw err;
+          }
+        }
+      }
+
+      const completeBody = `<CompleteMultipartUpload>${partsXml.join('')}</CompleteMultipartUpload>`;
+      const compSigned = await signS3Request('POST', keyPath, { uploadId }, { 'Content-Type': 'application/xml' });
+      const compRes = await fetch(compSigned.url, {
+        method: 'POST',
+        headers: compSigned.headers,
+        body: completeBody
+      });
+      if (!compRes.ok) throw new Error(`Parçalı yükleme birleştirilemedi (${compRes.status})`);
+    } catch (err) {
+      signS3Request('DELETE', keyPath, { uploadId })
+        .then(s => fetch(s.url, { method: 'DELETE', headers: s.headers }))
+        .catch(() => {});
+      throw err;
+    }
+  }
+
+  async function uploadFiles(fileList) {
+    if (!fileList || fileList.length === 0) return;
+
+    let batchBytes = 0;
+    for (let i = 0; i < fileList.length; i++) batchBytes += fileList[i].size;
+    if (totalUsedBytes + batchBytes > MAX_FREE_BYTES) {
+      showStatus('Seçilen dosyalar 10 GB ücretsiz alan sınırını aşıyor!', true);
+      return;
+    }
+
+    const folder = getTargetFolder();
+    const progWrap = document.getElementById('uploadProgressWrap');
+    const fill = document.getElementById('uploadFill');
+    const fileLabel = document.getElementById('uploadFileLabel');
+    const pctLabel = document.getElementById('uploadPctLabel');
+
+    isUploading = true;
+    clearTimeout(idleTimer);
+    let wakeLock = null;
+    if ('wakeLock' in navigator) {
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+    }
+
+    progWrap.classList.remove('hidden');
+
+    try {
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        const mime = getMimeType(file.name, file.type);
+        const randId = Math.random().toString(36).slice(2, 6);
+        const baseName = `${Date.now()}_${randId}_${file.name}`;
+        const mainKey = `albums/${folder}/${baseName}`;
+
+        fileLabel.textContent = `(${i + 1}/${fileList.length}) ${file.name}`;
+        fill.style.width = '0%';
+        pctLabel.textContent = '0%';
+
+        const thumbBlob = await createThumbnailBlob(file, mime);
+        if (thumbBlob) {
+          await uploadSingleS3(`.thumbs/${baseName}.jpg`, thumbBlob, 'image/jpeg', null);
+        }
+
+        const updatePct = pct => {
+          fill.style.width = pct + '%';
+          pctLabel.textContent = pct + '%';
+        };
+
+        if (file.size > LARGE_FILE_THRESHOLD) {
+          await uploadMultipartS3(mainKey, file, mime, updatePct);
+        } else {
+          await uploadSingleS3(mainKey, file, mime, updatePct);
+        }
+      }
+
+      document.getElementById('fileInput').value = '';
+      showStatus(`${fileList.length} dosya orijinal kalitede "${folder}" klasörüne aktarıldı!`);
+      await loadFiles();
+    } catch (err) {
+      showStatus(`Yükleme hatası: ${err.message}`, true);
+    } finally {
+      isUploading = false;
+      progWrap.classList.add('hidden');
+      if (wakeLock) try { await wakeLock.release(); } catch (_) {}
+      resetIdleTimer();
+    }
+  }
+
+  // --- ÖNİZLEME, GALERİYE KAYDETME VE SİLME ---
+  async function fetchFileObj(file) {
+    const meta = parseFileMeta(file);
+    const signed = await signS3Request('GET', file.key);
+    const res = await fetch(signed.url, { headers: signed.headers });
+    if (!res.ok) throw new Error('Dosya alınamadı (günlük 1 GB indirme kotası dolmuş olabilir).');
+    const rawBlob = await res.blob();
+    const typedBlob = new Blob([rawBlob], { type: meta.mime });
+    return new File([typedBlob], meta.cleanName, { type: meta.mime });
+  }
+
+  async function openFile(file) {
+    const meta = parseFileMeta(file);
+    activeFile = file;
+    activeFileObj = null;
+
+    const content = document.getElementById('previewContent');
+    content.innerHTML = '';
+    document.getElementById('previewTitle').textContent = `${meta.cleanName} (${formatSize(file.size)})`;
+
+    if (meta.mime.startsWith('video/')) {
+      showStatus('Video akışı hazırlanıyor...');
+      try {
+        const streamUrl = await getPresignedGetUrl(file.key, 3600);
+        const vid = document.createElement('video');
+        vid.src = streamUrl;
+        vid.controls = true;
+        vid.playsInline = true;
+        content.appendChild(vid);
+        document.getElementById('previewModal').classList.remove('hidden');
+        showStatus('');
+      } catch (e) {
+        showStatus(e.message, true);
+      }
+      return;
+    }
+
+    showStatus('Orijinal dosya getiriliyor...');
+    try {
+      const fileObj = await fetchFileObj(file);
+      activeFileObj = fileObj;
+      if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
+      activeBlobUrl = URL.createObjectURL(fileObj);
+
+      if (meta.mime.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = activeBlobUrl;
+        img.onerror = () => {
+          content.innerHTML = `<p style="color:#fff;padding:20px 0;">Önizleme desteklenmiyor. Aşağıdaki butondan doğrudan telefonuna kaydedebilirsin.</p>`;
+        };
+        content.appendChild(img);
+      } else {
+        content.innerHTML = `<p style="color:#fff;padding:24px 0;">📄 <strong>${escapeHtml(meta.cleanName)}</strong></p>`;
+      }
+
+      document.getElementById('previewModal').classList.remove('hidden');
+      showStatus('');
+    } catch (e) {
+      showStatus(e.message, true);
+    }
+  }
+
+  async function saveActiveToGallery() {
+    if (!activeFile) return;
+    const btn = document.getElementById('saveGalleryBtn');
+    try {
+      if (!activeFileObj) {
+        btn.disabled = true;
+        btn.textContent = 'Orijinal dosya indiriliyor...';
+        activeFileObj = await fetchFileObj(activeFile);
+        if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = URL.createObjectURL(activeFileObj);
+      }
+      triggerShareOrDownload([activeFileObj], activeBlobUrl);
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📲 Galeriye Kaydet / Paylaş';
+    }
+  }
+
+  async function batchSaveToGallery() {
+    if (selectedKeys.size === 0) return;
+    const targets = allFiles.filter(f => selectedKeys.has(f.key));
+    showStatus(`${targets.length} dosya galeri için hazırlanıyor...`);
+    try {
+      const fileObjs = [];
+      for (const f of targets) {
+        fileObjs.push(await fetchFileObj(f));
+      }
+      showStatus('');
+      const fallbackUrl = URL.createObjectURL(fileObjs[0]);
+      triggerShareOrDownload(fileObjs, fallbackUrl);
+    } catch (e) {
+      showStatus(e.message, true);
+    }
+  }
+
+  function triggerShareOrDownload(fileObjs, fallbackUrl) {
+    if (navigator.canShare && navigator.canShare({ files: fileObjs })) {
+      navigator.share({ files: fileObjs }).catch(() => {});
+    } else {
+      const a = document.createElement('a');
+      a.href = fallbackUrl;
+      a.download = fileObjs[0].name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  }
+
+  async function deleteS3Key(keyPath) {
+    const signed = await signS3Request('DELETE', keyPath);
+    const res = await fetch(signed.url, { method: 'DELETE', headers: signed.headers });
+    if (!res.ok && res.status !== 204) throw new Error(`Silme hatası (${res.status})`);
+  }
+
+  async function deleteFileAndThumb(file) {
+    const meta = parseFileMeta(file);
+    await deleteS3Key(file.key);
+    const thumbKey = thumbMap.get(meta.rawBase);
+    if (thumbKey) {
+      await deleteS3Key(thumbKey);
+    }
+  }
+
+  async function deleteActiveFile() {
+    if (!activeFile) return;
+    const meta = parseFileMeta(activeFile);
+    if (!confirm(`"${meta.cleanName}" sunucudan kalıcı olarak silinecek. Emin misin?`)) return;
+
+    try {
+      await deleteFileAndThumb(activeFile);
+      closePreview();
+      showStatus('Dosya sunucudan kalıcı olarak silindi.');
+      await loadFiles();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function batchDeleteFiles() {
+    if (selectedKeys.size === 0) return;
+    if (!confirm(`Seçili ${selectedKeys.size} dosya sunucudan kalıcı olarak silinecek. Emin misin?`)) return;
+
+    const targets = allFiles.filter(f => selectedKeys.has(f.key));
+    showStatus(`${targets.length} dosya siliniyor...`);
+    try {
+      for (const f of targets) {
+        await deleteFileAndThumb(f);
+      }
+      toggleSelectMode();
+      showStatus('Seçilen dosyalar temizlendi.');
+      await loadFiles();
+    } catch (e) {
+      showStatus(e.message, true);
+    }
+  }
+
+  function closePreview() {
+    document.getElementById('previewModal').classList.add('hidden');
+    document.getElementById('previewContent').innerHTML = '';
+    if (activeBlobUrl) {
+      URL.revokeObjectURL(activeBlobUrl);
+      activeBlobUrl = null;
+    }
+    activeFile = null;
+    activeFileObj = null;
+  }
+
+  function showStatus(msg, isError = false) {
+    const el = document.getElementById('vaultStatus');
+    el.textContent = msg;
+    el.className = isError ? 'status error' : 'status';
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+</script>
+</body>
+</html>
