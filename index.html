@@ -35,7 +35,7 @@
     h1 { font-size: 20px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
     p.sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; line-height: 1.45; }
     label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; font-weight: 500; }
-    input[type="text"], input[type="password"], select, textarea {
+    input[type="text"], input[type="password"], input[type="url"], select, textarea {
       width: 100%; padding: 12px 13px; border-radius: 11px;
       border: 1px solid var(--border); background: #060911; color: var(--text);
       font-size: 15px; outline: none;
@@ -122,7 +122,7 @@
   <!-- 1. İLK KURULUM EKRANI -->
   <div id="setupView" class="card hidden">
     <h1>🔐 Kasa Kurulumu</h1>
-    <p class="sub">API anahtarların belirleyeceğin şifre ile AES-256-GCM olarak yalnızca bu telefona şifrelenir. GitHub sunucularına hiçbir veri gitmez.</p>
+    <p class="sub">API anahtarların belirleyeceğin şifre ile AES-256-GCM olarak yalnızca bu telefona şifrelenir.</p>
 
     <label>Kasa Giriş Şifresi (En az 6 karakter)</label>
     <input type="password" id="setupPass" placeholder="Güçlü bir şifre veya PIN belirle" />
@@ -130,8 +130,10 @@
     <input type="text" id="setupKeyId" placeholder="005..." autocapitalize="off" autocomplete="off" />
     <label>Backblaze Application Key</label>
     <input type="password" id="setupAppKey" placeholder="K005..." autocomplete="off" />
-    <label>Bucket ID (İsteğe bağlı — tek kutuya özel anahtarda otomatik bulunur)</label>
+    <label>Bucket ID (İsteğe bağlı)</label>
     <input type="text" id="setupBucketId" placeholder="fb13117516d3486da7240214" autocapitalize="off" autocomplete="off" />
+    <label>Cloudflare Worker Köprü Adresi (CORS için zorunlu)</label>
+    <input type="url" id="setupProxyUrl" placeholder="https://kasa-proxy.kullanici.workers.dev" autocapitalize="off" autocomplete="off" />
 
     <button id="setupBtn" type="button" onclick="saveSetup()">Kasayı Şifrele ve Başlat</button>
     <button type="button" class="secondary" onclick="toggleRestoreBox()">Şifreli Yedek Metniyle Geri Yükle</button>
@@ -346,6 +348,12 @@
     return val;
   }
 
+  function wrapProxy(targetUrl, proxyBase) {
+    const base = (proxyBase || (session && session.proxyUrl) || '').trim().replace(/\/+$/, '');
+    if (!base) return targetUrl;
+    return `${base}/?url=${encodeURIComponent(targetUrl)}`;
+  }
+
   function getMimeType(fileName, fallbackType = '') {
     if (fallbackType && fallbackType !== 'b2/x-auto' && fallbackType !== 'application/octet-stream') {
       return fallbackType;
@@ -384,7 +392,11 @@
   }
 
   async function authorizeB2(creds) {
-    const res = await fetch('https://api.backblazeb2.com/b2api/v2/b2_authorize_account', {
+    if (!creds.proxyUrl) {
+      throw new Error('CORS köprü adresi eksik. "Bu Telefondaki Anahtarları Sıfırla" butonuna basıp Cloudflare Worker adresini gir.');
+    }
+    const authEndpoint = wrapProxy('https://api.backblazeb2.com/b2api/v2/b2_authorize_account', creds.proxyUrl);
+    const res = await fetch(authEndpoint, {
       headers: { 'Authorization': 'Basic ' + btoa(creds.keyId + ':' + creds.appKey) }
     });
     if (!res.ok) {
@@ -400,6 +412,7 @@
       appKey: creds.appKey,
       bucketId,
       bucketName,
+      proxyUrl: creds.proxyUrl,
       authToken: data.authorizationToken,
       apiUrl: data.apiUrl,
       downloadUrl: data.downloadUrl
@@ -407,7 +420,8 @@
   }
 
   async function b2ApiPost(endpoint, body, retry = true) {
-    const res = await fetch(`${session.apiUrl}/b2api/v2/${endpoint}`, {
+    const targetUrl = wrapProxy(`${session.apiUrl}/b2api/v2/${endpoint}`);
+    const res = await fetch(targetUrl, {
       method: 'POST',
       headers: { 'Authorization': session.authToken, 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
@@ -434,17 +448,21 @@
       const keyId = document.getElementById('setupKeyId').value.trim();
       const appKey = document.getElementById('setupAppKey').value.trim();
       const bucketId = document.getElementById('setupBucketId').value.trim();
+      let proxyUrl = document.getElementById('setupProxyUrl').value.trim().replace(/\/+$/, '');
+      if (proxyUrl && !/^https?:\/\//i.test(proxyUrl)) {
+        proxyUrl = 'https://' + proxyUrl;
+      }
 
-      if (pass.length < 6 || !keyId || !appKey) {
+      if (pass.length < 6 || !keyId || !appKey || !proxyUrl) {
         status.className = 'status error';
-        status.textContent = 'Şifre (en az 6 karakter), Key ID ve Application Key alanlarını doldur.';
+        status.textContent = 'Şifre (en az 6 karakter), Key ID, Application Key ve Cloudflare Worker adresini doldur.';
         return;
       }
 
       btn.disabled = true;
-      status.textContent = 'Backblaze sunucusuna bağlanılıyor...';
+      status.textContent = 'Köprü üzerinden Backblaze sunucusuna bağlanılıyor...';
 
-      await authorizeB2({ keyId, appKey, bucketId });
+      await authorizeB2({ keyId, appKey, bucketId, proxyUrl });
 
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -453,7 +471,8 @@
         keyId,
         appKey,
         bucketId: session.bucketId,
-        bucketName: session.bucketName
+        bucketName: session.bucketName,
+        proxyUrl
       });
       const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
 
@@ -470,7 +489,9 @@
     } catch (err) {
       session = null;
       status.className = 'status error';
-      status.textContent = err.message || String(err);
+      status.textContent = err.message === 'Load failed'
+        ? 'Cloudflare Worker adresine ulaşılamadı. Worker adresini doğru yapıştırdığından emin ol.'
+        : (err.message || String(err));
     } finally {
       btn.disabled = false;
     }
@@ -485,7 +506,7 @@
     const token = 'KASA-' + btoa(JSON.stringify(bundle));
     if (navigator.clipboard) {
       navigator.clipboard.writeText(token).then(() => {
-        showStatus('Şifreli anahtar yedeği kopyalandı! Apple Notlar'da kilitli bir nota yapıştır.');
+        showStatus('Şifreli anahtar yedeği kopyalandı! Apple Notlar uygulamasına yapıştır.');
       }).catch(() => prompt('Bu şifreli yedeği kopyala:', token));
     } else {
       prompt('Bu şifreli yedeği kopyala:', token);
@@ -559,7 +580,9 @@
           status.textContent = `Hatalı kasa şifresi! (${fails}/5)`;
         }
       } else {
-        status.textContent = err.message || String(err);
+        status.textContent = err.message === 'Load failed'
+          ? 'Köprü sunucusuna bağlanılamadı. Worker adresini kontrol et.'
+          : (err.message || String(err));
       }
     } finally {
       btn.disabled = false;
@@ -745,8 +768,8 @@
       return;
     }
     try {
-      const url = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(thumbName)}`;
-      const res = await fetch(url, { headers: { 'Authorization': session.authToken } });
+      const rawUrl = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(thumbName)}`;
+      const res = await fetch(wrapProxy(rawUrl), { headers: { 'Authorization': session.authToken } });
       if (!res.ok) return;
       const blob = await res.blob();
       const objUrl = URL.createObjectURL(blob);
@@ -782,7 +805,7 @@
   function xhrPostBinary(url, headers, body, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', url, true);
+      xhr.open('POST', wrapProxy(url), true);
       Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
       if (onProgress) {
         xhr.upload.onprogress = e => {
@@ -791,9 +814,11 @@
       }
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) resolve(JSON.parse(xhr.responseText));
-        else reject(new Error(`Yükleme hatası (${xhr.status})`));
+        else if (xhr.status === 400 && xhr.responseText === 'Invalid target') {
+          reject(new Error('Cloudflare Worker kodunda ".backblazeb2.com/" yerine ".backblaze" yazmalısın.'));
+        } else reject(new Error(`Yükleme hatası (${xhr.status})`));
       };
-      xhr.onerror = () => reject(new Error('Ağ veya CORS bağlantısı kesildi.'));
+      xhr.onerror = () => reject(new Error('Ağ bağlantısı kesildi.'));
       xhr.send(body);
     });
   }
@@ -934,11 +959,11 @@
 
   async function fetchFileBlob(file) {
     const meta = parseFileMeta(file);
-    const url = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(file.fileName)}`;
-    let res = await fetch(url, { headers: { 'Authorization': session.authToken } });
+    const rawUrl = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(file.fileName)}`;
+    let res = await fetch(wrapProxy(rawUrl), { headers: { 'Authorization': session.authToken } });
     if (res.status === 401) {
       await authorizeB2(session);
-      res = await fetch(url, { headers: { 'Authorization': session.authToken } });
+      res = await fetch(wrapProxy(rawUrl), { headers: { 'Authorization': session.authToken } });
     }
     if (!res.ok) throw new Error('Dosya alınamadı (günlük 1 GB indirme kotası dolmuş olabilir).');
     const rawBlob = await res.blob();
@@ -963,9 +988,9 @@
           fileNamePrefix: file.fileName,
           validDurationInSeconds: 3600
         });
-        const streamUrl = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(file.fileName)}?Authorization=${encodeURIComponent(dlAuth.authorizationToken)}`;
+        const directUrl = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(file.fileName)}?Authorization=${encodeURIComponent(dlAuth.authorizationToken)}`;
         const vid = document.createElement('video');
-        vid.src = streamUrl;
+        vid.src = directUrl;
         vid.controls = true;
         vid.playsInline = true;
         content.appendChild(vid);
