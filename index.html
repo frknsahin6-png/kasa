@@ -95,7 +95,7 @@
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
     .tile-size { font-size: 10px; color: var(--muted); margin-top: 4px; }
-    .status { font-size: 12px; margin-top: 10px; text-align: center; color: #93c5fd; min-height: 16px; }
+    .status { font-size: 13px; margin-top: 12px; text-align: center; color: #93c5fd; min-height: 18px; word-break: break-word; }
     .error { color: #fca5a5; }
     .hidden { display: none !important; }
     .batch-bar {
@@ -130,18 +130,16 @@
     <input type="text" id="setupKeyId" placeholder="005..." autocapitalize="off" autocomplete="off" />
     <label>Backblaze Application Key</label>
     <input type="password" id="setupAppKey" placeholder="K005..." autocomplete="off" />
-    <label>Bucket Name</label>
-    <input type="text" id="setupBucketName" placeholder="furkan-kasa-2026" autocapitalize="off" autocomplete="off" />
-    <label>S3 Endpoint (Buckets sayfasındaki Endpoint adresi)</label>
-    <input type="text" id="setupEndpoint" placeholder="s3.eu-central-003.backblazeb2.com" autocapitalize="off" autocomplete="off" />
+    <label>Bucket ID (İsteğe bağlı — tek kutuya özel anahtarda otomatik bulunur)</label>
+    <input type="text" id="setupBucketId" placeholder="fb13117516d3486da7240214" autocapitalize="off" autocomplete="off" />
 
-    <button id="setupBtn" onclick="saveSetup()">Kasayı Şifrele ve Başlat</button>
-    <button class="secondary" onclick="toggleRestoreBox()">Şifreli Yedek Metniyle Geri Yükle</button>
+    <button id="setupBtn" type="button" onclick="saveSetup()">Kasayı Şifrele ve Başlat</button>
+    <button type="button" class="secondary" onclick="toggleRestoreBox()">Şifreli Yedek Metniyle Geri Yükle</button>
 
     <div id="restoreBox" class="hidden" style="margin-top:12px;">
       <label>Daha Önce Aldığın KASA-... Yedeğini Yapıştır</label>
       <textarea id="restoreInput" rows="3" placeholder="KASA-eyJ..."></textarea>
-      <button onclick="importBackup()">Yedeği İçeri Aktar</button>
+      <button type="button" onclick="importBackup()">Yedeği İçeri Aktar</button>
     </div>
 
     <div id="setupStatus" class="status error"></div>
@@ -152,8 +150,8 @@
     <h1>🔒 Kasa Kilitli</h1>
     <p class="sub">Dosyalarına erişmek için kasa şifreni gir.</p>
     <input type="password" id="unlockPass" placeholder="Kasa Şifresi" onkeyup="if(event.key==='Enter') unlockVault()" />
-    <button id="unlockBtn" onclick="unlockVault()">Kilidi Aç</button>
-    <button class="danger" onclick="resetVault()" style="margin-top:10px;font-size:12px;padding:10px;">Bu Telefondaki Anahtarları Sıfırla</button>
+    <button id="unlockBtn" type="button" onclick="unlockVault()">Kilidi Aç</button>
+    <button type="button" class="danger" onclick="resetVault()" style="margin-top:10px;font-size:12px;padding:10px;">Bu Telefondaki Anahtarları Sıfırla</button>
     <div id="lockStatus" class="status error"></div>
   </div>
 
@@ -162,8 +160,8 @@
     <div class="topbar">
       <h1 style="margin:0;">🛡️ Özel Kasa</h1>
       <div class="top-actions">
-        <button class="secondary mini-btn" onclick="copyBackup()">Yedek Al</button>
-        <button class="secondary mini-btn" onclick="lockVault()">Kilitle</button>
+        <button type="button" class="secondary mini-btn" onclick="copyBackup()">Yedek Al</button>
+        <button type="button" class="secondary mini-btn" onclick="lockVault()">Kilitle</button>
       </div>
     </div>
 
@@ -213,8 +211,8 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;">
         <strong style="font-size:15px;">Dosyalar (<span id="fileCount">0</span>)</strong>
         <div class="top-actions">
-          <button id="selectModeBtn" class="secondary mini-btn" onclick="toggleSelectMode()">Seç</button>
-          <button class="secondary mini-btn" onclick="loadFiles()">Yenile</button>
+          <button id="selectModeBtn" type="button" class="secondary mini-btn" onclick="toggleSelectMode()">Seç</button>
+          <button type="button" class="secondary mini-btn" onclick="loadFiles()">Yenile</button>
         </div>
       </div>
 
@@ -231,8 +229,8 @@
 <div id="batchBar" class="batch-bar hidden">
   <span id="batchCountLabel" style="font-size:13px;font-weight:600;">0 seçili</span>
   <div class="top-actions">
-    <button class="mini-btn" onclick="batchSaveToGallery()">📲 Galeriye Kaydet</button>
-    <button class="danger mini-btn" onclick="batchDeleteFiles()">Sil</button>
+    <button type="button" class="mini-btn" onclick="batchSaveToGallery()">📲 Galeriye Kaydet</button>
+    <button type="button" class="danger mini-btn" onclick="batchDeleteFiles()">Sil</button>
   </div>
 </div>
 
@@ -242,26 +240,26 @@
     <div id="previewContent"></div>
     <div id="previewTitle" class="modal-title"></div>
     <div class="modal-actions">
-      <button id="saveGalleryBtn" class="full" onclick="saveActiveToGallery()">📲 Galeriye Kaydet / Paylaş</button>
-      <button class="danger" onclick="deleteActiveFile()">Sunucudan Sil</button>
-      <button class="secondary" onclick="closePreview()">Kapat</button>
+      <button id="saveGalleryBtn" type="button" class="full" onclick="saveActiveToGallery()">📲 Galeriye Kaydet / Paylaş</button>
+      <button type="button" class="danger" onclick="deleteActiveFile()">Sunucudan Sil</button>
+      <button type="button" class="secondary" onclick="closePreview()">Kapat</button>
     </div>
   </div>
 </div>
 
 <script>
-  const CHUNK_SIZE = 10 * 1024 * 1024; // 10 MB parçalı yükleme
-  const LARGE_FILE_THRESHOLD = 20 * 1024 * 1024; // 20 MB üstü videolar parçalı gider
-  const MAX_FREE_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB
+  const CHUNK_SIZE = 10 * 1024 * 1024;
+  const LARGE_FILE_THRESHOLD = 20 * 1024 * 1024;
+  const MAX_FREE_BYTES = 10 * 1024 * 1024 * 1024;
 
-  let creds = null;
+  let session = null;
   let allFiles = [];
   let totalUsedBytes = 0;
   let thumbMap = new Map();
   let thumbBlobCache = new Map();
   let activeFolderFilter = 'Tümü';
   let selectMode = false;
-  let selectedKeys = new Set();
+  let selectedIds = new Set();
 
   let activeFile = null;
   let activeFileObj = null;
@@ -317,7 +315,7 @@
   }
 
   function resetIdleTimer() {
-    if (!creds || isUploading) return;
+    if (!session || isUploading) return;
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
       lockVault();
@@ -349,7 +347,7 @@
   }
 
   function getMimeType(fileName, fallbackType = '') {
-    if (fallbackType && fallbackType !== 'application/octet-stream' && fallbackType !== 'binary/octet-stream') {
+    if (fallbackType && fallbackType !== 'b2/x-auto' && fallbackType !== 'application/octet-stream') {
       return fallbackType;
     }
     const ext = (fileName.split('.').pop() || '').toLowerCase();
@@ -363,133 +361,17 @@
     return map[ext] || 'application/octet-stream';
   }
 
-  // --- AWS SIGNATURE V4 (S3-UYUMLU BACKBLAZE B2) ---
-  function rfc3986(str) {
-    return encodeURIComponent(str).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  function encodeB2Path(path) {
+    return path.split('/').map(seg =>
+      encodeURIComponent(seg).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+    ).join('/');
   }
 
-  function encodeS3Key(key) {
-    return key.split('/').map(rfc3986).join('/');
+  async function sha1Hex(arrayBuffer) {
+    const hashBuf = await crypto.subtle.digest('SHA-1', arrayBuffer);
+    return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  function buildCanonicalQuery(params) {
-    return Object.keys(params).sort().map(k => `${rfc3986(k)}=${rfc3986(params[k])}`).join('&');
-  }
-
-  async function hmacRaw(key, msg) {
-    const rawKey = typeof key === 'string' ? new TextEncoder().encode(key) : key;
-    const cryptoKey = await crypto.subtle.importKey('raw', rawKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    return crypto.subtle.sign('HMAC', cryptoKey, new TextEncoder().encode(msg));
-  }
-
-  async function hmacHex(key, msg) {
-    const buf = await hmacRaw(key, msg);
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  async function sha256Hex(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  function getAmzDates() {
-    const iso = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
-    return { amzDate: iso, dateStamp: iso.slice(0, 8) };
-  }
-
-  async function getSigningKey(secretKey, dateStamp, region) {
-    const kDate = await hmacRaw('AWS4' + secretKey, dateStamp);
-    const kRegion = await hmacRaw(kDate, region);
-    const kService = await hmacRaw(kRegion, 's3');
-    return hmacRaw(kService, 'aws4_request');
-  }
-
-  async function signS3Request(method, keyPath, queryParams = {}, extraHeaders = {}) {
-    const { amzDate, dateStamp } = getAmzDates();
-    const canonicalUri = keyPath ? `/${rfc3986(creds.bucketName)}/${encodeS3Key(keyPath)}` : `/${rfc3986(creds.bucketName)}`;
-    const canonicalQuery = buildCanonicalQuery(queryParams);
-    const payloadHash = 'UNSIGNED-PAYLOAD';
-
-    const headersToSign = {
-      host: creds.endpoint,
-      'x-amz-content-sha256': payloadHash,
-      'x-amz-date': amzDate
-    };
-    Object.entries(extraHeaders).forEach(([k, v]) => {
-      headersToSign[k.toLowerCase()] = String(v).trim();
-    });
-
-    const sortedHeaderNames = Object.keys(headersToSign).sort();
-    const canonicalHeaders = sortedHeaderNames.map(k => `${k}:${headersToSign[k]}\n`).join('');
-    const signedHeaders = sortedHeaderNames.join(';');
-
-    const canonicalRequest = [
-      method,
-      canonicalUri,
-      canonicalQuery,
-      canonicalHeaders,
-      signedHeaders,
-      payloadHash
-    ].join('\n');
-
-    const scope = `${dateStamp}/${creds.region}/s3/aws4_request`;
-    const stringToSign = [
-      'AWS4-HMAC-SHA256',
-      amzDate,
-      scope,
-      await sha256Hex(canonicalRequest)
-    ].join('\n');
-
-    const signingKey = await getSigningKey(creds.appKey, dateStamp, creds.region);
-    const signature = await hmacHex(signingKey, stringToSign);
-
-    const outHeaders = {
-      'Authorization': `AWS4-HMAC-SHA256 Credential=${creds.keyId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
-      'x-amz-date': amzDate,
-      'x-amz-content-sha256': payloadHash
-    };
-    Object.entries(extraHeaders).forEach(([k, v]) => {
-      outHeaders[k] = v;
-    });
-
-    const url = `https://${creds.endpoint}${canonicalUri}${canonicalQuery ? '?' + canonicalQuery : ''}`;
-    return { url, headers: outHeaders };
-  }
-
-  async function getPresignedGetUrl(keyPath, expiresSec = 3600) {
-    const { amzDate, dateStamp } = getAmzDates();
-    const canonicalUri = `/${rfc3986(creds.bucketName)}/${encodeS3Key(keyPath)}`;
-    const scope = `${dateStamp}/${creds.region}/s3/aws4_request`;
-    const queryParams = {
-      'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
-      'X-Amz-Credential': `${creds.keyId}/${scope}`,
-      'X-Amz-Date': amzDate,
-      'X-Amz-Expires': String(expiresSec),
-      'X-Amz-SignedHeaders': 'host'
-    };
-    const canonicalQuery = buildCanonicalQuery(queryParams);
-    const canonicalRequest = [
-      'GET',
-      canonicalUri,
-      canonicalQuery,
-      `host:${creds.endpoint}\n`,
-      'host',
-      'UNSIGNED-PAYLOAD'
-    ].join('\n');
-
-    const stringToSign = [
-      'AWS4-HMAC-SHA256',
-      amzDate,
-      scope,
-      await sha256Hex(canonicalRequest)
-    ].join('\n');
-
-    const signingKey = await getSigningKey(creds.appKey, dateStamp, creds.region);
-    const signature = await hmacHex(signingKey, stringToSign);
-    return `https://${creds.endpoint}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
-  }
-
-  // --- ŞİFRELEME VE OTURUM YÖNETİMİ ---
   async function deriveKey(password, salt) {
     const mat = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey(
@@ -501,37 +383,97 @@
     );
   }
 
-  async function saveSetup() {
-    const pass = document.getElementById('setupPass').value.trim();
-    const keyId = document.getElementById('setupKeyId').value.trim();
-    const appKey = document.getElementById('setupAppKey').value.trim();
-    const bucketName = document.getElementById('setupBucketName').value.trim();
-    const rawEndpoint = document.getElementById('setupEndpoint').value.trim();
-    const status = document.getElementById('setupStatus');
-
-    const endpoint = rawEndpoint.replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase();
-    const regionMatch = endpoint.match(/^s3\.([a-z0-9-]+)\.backblazeb2\.com$/);
-
-    if (pass.length < 6 || !keyId || !appKey || !bucketName || !regionMatch) {
-      status.textContent = 'Bilgileri kontrol et: Şifre en az 6 karakter olmalı ve Endpoint "s3.bolge.backblazeb2.com" biçiminde olmalı.';
-      return;
+  async function authorizeB2(creds) {
+    const res = await fetch('https://api.backblazeb2.com/b2api/v2/b2_authorize_account', {
+      headers: { 'Authorization': 'Basic ' + btoa(creds.keyId + ':' + creds.appKey) }
+    });
+    if (!res.ok) {
+      throw new Error(`Backblaze giriş hatası (${res.status}): Key ID veya Application Key hatalı.`);
     }
+    const data = await res.json();
+    const bucketId = (data.allowed && data.allowed.bucketId) || creds.bucketId;
+    const bucketName = (data.allowed && data.allowed.bucketName) || creds.bucketName;
+    if (!bucketId) throw new Error('Bucket ID bulunamadı. Kurulumda Bucket ID bilgisini gir.');
 
-    const region = regionMatch[1];
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveKey(pass, salt);
-    const payload = JSON.stringify({ keyId, appKey, bucketName, endpoint, region });
-    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
+    session = {
+      keyId: creds.keyId,
+      appKey: creds.appKey,
+      bucketId,
+      bucketName,
+      authToken: data.authorizationToken,
+      apiUrl: data.apiUrl,
+      downloadUrl: data.downloadUrl
+    };
+  }
 
-    localStorage.setItem('vault_salt', btoa(String.fromCharCode(...salt)));
-    localStorage.setItem('vault_iv', btoa(String.fromCharCode(...iv)));
-    localStorage.setItem('vault_cipher', btoa(String.fromCharCode(...new Uint8Array(cipher))));
-    localStorage.removeItem('vault_fail_count');
-    localStorage.removeItem('vault_lock_until');
+  async function b2ApiPost(endpoint, body, retry = true) {
+    const res = await fetch(`${session.apiUrl}/b2api/v2/${endpoint}`, {
+      method: 'POST',
+      headers: { 'Authorization': session.authToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (res.status === 401 && retry) {
+      await authorizeB2(session);
+      return b2ApiPost(endpoint, body, false);
+    }
+    if (!res.ok) {
+      const errTxt = await res.text();
+      throw new Error(`Sunucu yanıtı (${res.status}): ${errTxt}`);
+    }
+    return res.json();
+  }
 
-    document.getElementById('unlockPass').value = pass;
-    await unlockVault();
+  async function saveSetup() {
+    const status = document.getElementById('setupStatus');
+    const btn = document.getElementById('setupBtn');
+    status.className = 'status';
+    status.textContent = 'Kontrol ediliyor...';
+
+    try {
+      const pass = document.getElementById('setupPass').value.trim();
+      const keyId = document.getElementById('setupKeyId').value.trim();
+      const appKey = document.getElementById('setupAppKey').value.trim();
+      const bucketId = document.getElementById('setupBucketId').value.trim();
+
+      if (pass.length < 6 || !keyId || !appKey) {
+        status.className = 'status error';
+        status.textContent = 'Şifre (en az 6 karakter), Key ID ve Application Key alanlarını doldur.';
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = 'Backblaze sunucusuna bağlanılıyor...';
+
+      await authorizeB2({ keyId, appKey, bucketId });
+
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(pass, salt);
+      const payload = JSON.stringify({
+        keyId,
+        appKey,
+        bucketId: session.bucketId,
+        bucketName: session.bucketName
+      });
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
+
+      localStorage.setItem('vault_salt', btoa(String.fromCharCode(...salt)));
+      localStorage.setItem('vault_iv', btoa(String.fromCharCode(...iv)));
+      localStorage.setItem('vault_cipher', btoa(String.fromCharCode(...new Uint8Array(cipher))));
+      localStorage.removeItem('vault_fail_count');
+      localStorage.removeItem('vault_lock_until');
+
+      status.textContent = '';
+      show('vaultView');
+      resetIdleTimer();
+      await loadFiles();
+    } catch (err) {
+      session = null;
+      status.className = 'status error';
+      status.textContent = err.message || String(err);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function copyBackup() {
@@ -543,7 +485,7 @@
     const token = 'KASA-' + btoa(JSON.stringify(bundle));
     if (navigator.clipboard) {
       navigator.clipboard.writeText(token).then(() => {
-        showStatus('Şifreli anahtar yedeği kopyalandı! Apple Notlar\'da kilitli bir nota yapıştır.');
+        showStatus('Şifreli anahtar yedeği kopyalandı! Apple Notlar'da kilitli bir nota yapıştır.');
       }).catch(() => prompt('Bu şifreli yedeği kopyala:', token));
     } else {
       prompt('Bu şifreli yedeği kopyala:', token);
@@ -563,6 +505,7 @@
       show('lockView');
       document.getElementById('lockStatus').textContent = 'Yedek yüklendi! Şimdi kasa şifreni gir.';
     } catch (e) {
+      status.className = 'status error';
       status.textContent = 'Yedek okunamadı: ' + e.message;
     }
   }
@@ -578,6 +521,7 @@
 
     const pass = document.getElementById('unlockPass').value;
     const btn = document.getElementById('unlockBtn');
+    status.className = 'status';
     status.textContent = 'Şifre çözülüyor ve sunucuya bağlanılıyor...';
     btn.disabled = true;
 
@@ -588,13 +532,9 @@
 
       const key = await deriveKey(pass, salt);
       const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-      creds = JSON.parse(new TextDecoder().decode(plainBuf));
+      const creds = JSON.parse(new TextDecoder().decode(plainBuf));
 
-      const ok = await loadFiles(true);
-      if (!ok) {
-        creds = null;
-        return;
-      }
+      await authorizeB2(creds);
 
       localStorage.removeItem('vault_fail_count');
       localStorage.removeItem('vault_lock_until');
@@ -602,8 +542,10 @@
       status.textContent = '';
       show('vaultView');
       resetIdleTimer();
+      await loadFiles();
     } catch (err) {
-      creds = null;
+      session = null;
+      status.className = 'status error';
       if (err.name === 'OperationError') {
         const fails = parseInt(localStorage.getItem('vault_fail_count') || '0', 10) + 1;
         localStorage.setItem('vault_fail_count', String(fails));
@@ -617,7 +559,7 @@
           status.textContent = `Hatalı kasa şifresi! (${fails}/5)`;
         }
       } else {
-        status.textContent = 'Bağlantı hatası: API anahtarlarını ve Bucket CORS ayarını kontrol et.';
+        status.textContent = err.message || String(err);
       }
     } finally {
       btn.disabled = false;
@@ -625,10 +567,10 @@
   }
 
   function lockVault() {
-    creds = null;
+    session = null;
     allFiles = [];
     selectMode = false;
-    selectedKeys.clear();
+    selectedIds.clear();
     updateBatchBar();
     thumbMap.clear();
     thumbBlobCache.forEach(url => URL.revokeObjectURL(url));
@@ -645,78 +587,57 @@
     }
   }
 
-  // --- DOSYA LİSTELEME VE GALERİ ---
-  async function loadFiles(isInitialAuth = false) {
-    if (!isInitialAuth) showStatus('Sunucu taranıyor...');
+  async function loadFiles() {
+    showStatus('Sunucu taranıyor...');
     try {
       let rawFiles = [];
-      let token = null;
+      let nextFileName = null;
       do {
-        const params = { 'list-type': '2', 'max-keys': '1000' };
-        if (token) params['continuation-token'] = token;
-        const signed = await signS3Request('GET', '', params);
-        const res = await fetch(signed.url, { headers: signed.headers });
-        if (!res.ok) throw new Error(`Sunucu erişim hatası (${res.status}). Anahtarları ve CORS ayarını kontrol et.`);
-
-        const xmlText = await res.text();
-        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-        const contents = doc.getElementsByTagName('Contents');
-        for (let i = 0; i < contents.length; i++) {
-          const key = contents[i].getElementsByTagName('Key')[0]?.textContent || '';
-          const size = parseInt(contents[i].getElementsByTagName('Size')[0]?.textContent || '0', 10);
-          const mod = contents[i].getElementsByTagName('LastModified')[0]?.textContent || '';
-          rawFiles.push({ key, size, lastModified: mod ? new Date(mod).getTime() : 0 });
-        }
-        const isTrunc = doc.getElementsByTagName('IsTruncated')[0]?.textContent === 'true';
-        token = isTrunc ? doc.getElementsByTagName('NextContinuationToken')[0]?.textContent : null;
-      } while (token);
+        const body = { bucketId: session.bucketId, maxFileCount: 1000 };
+        if (nextFileName) body.startFileName = nextFileName;
+        const data = await b2ApiPost('b2_list_file_names', body);
+        rawFiles = rawFiles.concat(data.files || []);
+        nextFileName = data.nextFileName;
+      } while (nextFileName);
 
       totalUsedBytes = 0;
       thumbMap.clear();
       const userFiles = [];
 
       rawFiles.forEach(f => {
-        totalUsedBytes += f.size;
-        if (f.key.startsWith('.thumbs/')) {
-          const baseKey = f.key.slice(8).replace(/\.jpg$/, '');
-          thumbMap.set(baseKey, f.key);
+        totalUsedBytes += f.contentLength;
+        if (f.fileName.startsWith('.thumbs/')) {
+          const baseKey = f.fileName.slice(8).replace(/\.jpg$/, '');
+          thumbMap.set(baseKey, f);
         } else {
           userFiles.push(f);
         }
       });
 
-      userFiles.sort((a, b) => b.lastModified - a.lastModified);
-
       const pct = Math.min(100, (totalUsedBytes / MAX_FREE_BYTES) * 100).toFixed(1);
       document.getElementById('quotaLabel').textContent = `${formatSize(totalUsedBytes)} / 10 GB (%${pct})`;
       document.getElementById('quotaFill').style.width = `${pct}%`;
 
-      allFiles = userFiles;
+      allFiles = userFiles.reverse();
       document.getElementById('fileCount').textContent = allFiles.length;
       buildFolderChips();
       renderGallery();
-      if (!isInitialAuth) showStatus('');
-      return true;
+      showStatus('');
     } catch (e) {
-      if (isInitialAuth) {
-        document.getElementById('lockStatus').textContent = e.message;
-      } else {
-        showStatus(e.message, true);
-      }
-      return false;
+      showStatus('Liste alınamadı: ' + e.message, true);
     }
   }
 
   function parseFileMeta(file) {
-    const parts = file.key.split('/');
+    const parts = file.fileName.split('/');
     let folder = 'Genel';
-    let rawBase = file.key;
+    let rawBase = file.fileName;
     if (parts.length >= 3 && parts[0] === 'albums') {
       folder = parts[1];
       rawBase = parts.slice(2).join('/');
     }
     const cleanName = rawBase.replace(/^\d+_[a-z0-9]{4}_/, '').replace(/^\d+_/, '');
-    const mime = getMimeType(cleanName);
+    const mime = getMimeType(cleanName, file.contentType);
     return { folder, rawBase, cleanName, mime };
   }
 
@@ -742,7 +663,7 @@
 
   function toggleSelectMode() {
     selectMode = !selectMode;
-    selectedKeys.clear();
+    selectedIds.clear();
     document.getElementById('selectModeBtn').textContent = selectMode ? 'İptal' : 'Seç';
     updateBatchBar();
     renderGallery();
@@ -750,11 +671,11 @@
 
   function updateBatchBar() {
     const bar = document.getElementById('batchBar');
-    if (!selectMode || selectedKeys.size === 0) {
+    if (!selectMode || selectedIds.size === 0) {
       bar.classList.add('hidden');
     } else {
       bar.classList.remove('hidden');
-      document.getElementById('batchCountLabel').textContent = `${selectedKeys.size} dosya seçili`;
+      document.getElementById('batchCountLabel').textContent = `${selectedIds.size} dosya seçili`;
     }
   }
 
@@ -780,12 +701,12 @@
     filtered.forEach(file => {
       const meta = parseFileMeta(file);
       const tile = document.createElement('div');
-      tile.className = 'tile' + (selectedKeys.has(file.key) ? ' selected' : '');
+      tile.className = 'tile' + (selectedIds.has(file.fileId) ? ' selected' : '');
 
       tile.onclick = () => {
         if (selectMode) {
-          if (selectedKeys.has(file.key)) selectedKeys.delete(file.key);
-          else selectedKeys.add(file.key);
+          if (selectedIds.has(file.fileId)) selectedIds.delete(file.fileId);
+          else selectedIds.add(file.fileId);
           tile.classList.toggle('selected');
           updateBatchBar();
         } else {
@@ -794,15 +715,15 @@
       };
 
       const isVideo = meta.mime.startsWith('video/');
-      const thumbKey = thumbMap.get(meta.rawBase);
+      const thumbFile = thumbMap.get(meta.rawBase);
 
-      if (thumbKey) {
+      if (thumbFile) {
         const img = document.createElement('img');
-        img.dataset.thumbKey = thumbKey;
+        img.dataset.thumbName = thumbFile.fileName;
         tile.appendChild(img);
         observer.observe(img);
       } else {
-        tile.innerHTML = `<div class="tile-name">${escapeHtml(meta.cleanName)}</div><div class="tile-size">${formatSize(file.size)}</div>`;
+        tile.innerHTML = `<div class="tile-name">${escapeHtml(meta.cleanName)}</div><div class="tile-size">${formatSize(file.contentLength)}</div>`;
       }
 
       if (isVideo) {
@@ -817,24 +738,23 @@
   }
 
   async function loadThumbImage(imgEl) {
-    const thumbKey = imgEl.dataset.thumbKey;
-    if (!thumbKey || !creds) return;
-    if (thumbBlobCache.has(thumbKey)) {
-      imgEl.src = thumbBlobCache.get(thumbKey);
+    const thumbName = imgEl.dataset.thumbName;
+    if (!thumbName || !session) return;
+    if (thumbBlobCache.has(thumbName)) {
+      imgEl.src = thumbBlobCache.get(thumbName);
       return;
     }
     try {
-      const signed = await signS3Request('GET', thumbKey);
-      const res = await fetch(signed.url, { headers: signed.headers });
+      const url = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(thumbName)}`;
+      const res = await fetch(url, { headers: { 'Authorization': session.authToken } });
       if (!res.ok) return;
       const blob = await res.blob();
       const objUrl = URL.createObjectURL(blob);
-      thumbBlobCache.set(thumbKey, objUrl);
+      thumbBlobCache.set(thumbName, objUrl);
       imgEl.src = objUrl;
     } catch (_) {}
   }
 
-  // --- YÜKLEME MİMARİSİ (TEKİL + BÜYÜK VİDEO PARÇALI YÜKLEME) ---
   async function createThumbnailBlob(file, mime) {
     if (!mime.startsWith('image/')) return null;
     try {
@@ -859,10 +779,10 @@
     }
   }
 
-  function xhrSend(method, url, headers, body, onProgress) {
+  function xhrPostBinary(url, headers, body, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open(method, url, true);
+      xhr.open('POST', url, true);
       Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
       if (onProgress) {
         xhr.upload.onprogress = e => {
@@ -870,22 +790,26 @@
         };
       }
       xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          resolve({ status: xhr.status, text: xhr.responseText, etag: xhr.getResponseHeader('ETag') });
-        } else {
-          reject(new Error(`Yükleme hatası (${xhr.status})`));
-        }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(JSON.parse(xhr.responseText));
+        else reject(new Error(`Yükleme hatası (${xhr.status})`));
       };
-      xhr.onerror = () => reject(new Error('Ağ bağlantısı kesildi.'));
+      xhr.onerror = () => reject(new Error('Ağ veya CORS bağlantısı kesildi.'));
       xhr.send(body);
     });
   }
 
-  async function uploadSingleS3(keyPath, blobOrFile, contentType, onProgress) {
+  async function uploadSingleStandard(b2Path, blobOrFile, contentType, onProgress) {
+    const buffer = await blobOrFile.arrayBuffer();
+    const sha1 = await sha1Hex(buffer);
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        const signed = await signS3Request('PUT', keyPath, {}, { 'Content-Type': contentType });
-        return await xhrSend('PUT', signed.url, signed.headers, blobOrFile, (loaded, total) => {
+        const up = await b2ApiPost('b2_get_upload_url', { bucketId: session.bucketId });
+        return await xhrPostBinary(up.uploadUrl, {
+          'Authorization': up.authorizationToken,
+          'X-Bz-File-Name': encodeB2Path(b2Path),
+          'Content-Type': contentType,
+          'X-Bz-Content-Sha1': sha1
+        }, buffer, (loaded, total) => {
           if (onProgress) onProgress(Math.round((loaded / total) * 100));
         });
       } catch (err) {
@@ -894,57 +818,49 @@
     }
   }
 
-  async function uploadMultipartS3(keyPath, file, contentType, onProgress) {
-    const initSigned = await signS3Request('POST', keyPath, { uploads: '' }, { 'Content-Type': contentType });
-    const initRes = await fetch(initSigned.url, { method: 'POST', headers: initSigned.headers });
-    if (!initRes.ok) throw new Error(`Parçalı yükleme başlatılamadı (${initRes.status})`);
-    const initXml = new DOMParser().parseFromString(await initRes.text(), 'text/xml');
-    const uploadId = initXml.getElementsByTagName('UploadId')[0]?.textContent;
-    if (!uploadId) throw new Error('UploadId alınamadı.');
-
+  async function uploadChunkedLargeFile(b2Path, file, contentType, onProgress) {
+    const started = await b2ApiPost('b2_start_large_file', {
+      bucketId: session.bucketId,
+      fileName: b2Path,
+      contentType
+    });
+    const fileId = started.fileId;
     const totalParts = Math.ceil(file.size / CHUNK_SIZE);
-    const partsXml = [];
+    const partSha1Array = [];
 
     try {
       for (let partNum = 1; partNum <= totalParts; partNum++) {
         const start = (partNum - 1) * CHUNK_SIZE;
         const end = Math.min(file.size, start + CHUNK_SIZE);
         const chunkBlob = file.slice(start, end);
+        const chunkBuf = await chunkBlob.arrayBuffer();
+        const chunkSha1 = await sha1Hex(chunkBuf);
+        partSha1Array.push(chunkSha1);
 
-        let partDone = false;
-        for (let attempt = 1; attempt <= 2 && !partDone; attempt++) {
+        let uploaded = false;
+        for (let attempt = 1; attempt <= 2 && !uploaded; attempt++) {
           try {
-            const partSigned = await signS3Request('PUT', keyPath, {
-              partNumber: String(partNum),
-              uploadId
-            });
-            const res = await xhrSend('PUT', partSigned.url, partSigned.headers, chunkBlob, (loaded) => {
+            const partUp = await b2ApiPost('b2_get_upload_part_url', { fileId });
+            await xhrPostBinary(partUp.uploadUrl, {
+              'Authorization': partUp.authorizationToken,
+              'X-Bz-Part-Number': String(partNum),
+              'X-Bz-Content-Sha1': chunkSha1
+            }, chunkBuf, (loaded) => {
               if (onProgress) {
                 const overall = Math.min(100, Math.round(((start + loaded) / file.size) * 100));
                 onProgress(overall);
               }
             });
-            const etag = res.etag || '';
-            partsXml.push(`<Part><PartNumber>${partNum}</PartNumber>${etag ? `<ETag>${etag}</ETag>` : ''}</Part>`);
-            partDone = true;
+            uploaded = true;
           } catch (err) {
             if (attempt === 2) throw err;
           }
         }
       }
 
-      const completeBody = `<CompleteMultipartUpload>${partsXml.join('')}</CompleteMultipartUpload>`;
-      const compSigned = await signS3Request('POST', keyPath, { uploadId }, { 'Content-Type': 'application/xml' });
-      const compRes = await fetch(compSigned.url, {
-        method: 'POST',
-        headers: compSigned.headers,
-        body: completeBody
-      });
-      if (!compRes.ok) throw new Error(`Parçalı yükleme birleştirilemedi (${compRes.status})`);
+      return await b2ApiPost('b2_finish_large_file', { fileId, partSha1Array });
     } catch (err) {
-      signS3Request('DELETE', keyPath, { uploadId })
-        .then(s => fetch(s.url, { method: 'DELETE', headers: s.headers }))
-        .catch(() => {});
+      b2ApiPost('b2_cancel_large_file', { fileId }).catch(() => {});
       throw err;
     }
   }
@@ -980,7 +896,7 @@
         const mime = getMimeType(file.name, file.type);
         const randId = Math.random().toString(36).slice(2, 6);
         const baseName = `${Date.now()}_${randId}_${file.name}`;
-        const mainKey = `albums/${folder}/${baseName}`;
+        const mainPath = `albums/${folder}/${baseName}`;
 
         fileLabel.textContent = `(${i + 1}/${fileList.length}) ${file.name}`;
         fill.style.width = '0%';
@@ -988,7 +904,7 @@
 
         const thumbBlob = await createThumbnailBlob(file, mime);
         if (thumbBlob) {
-          await uploadSingleS3(`.thumbs/${baseName}.jpg`, thumbBlob, 'image/jpeg', null);
+          await uploadSingleStandard(`.thumbs/${baseName}.jpg`, thumbBlob, 'image/jpeg', null);
         }
 
         const updatePct = pct => {
@@ -997,9 +913,9 @@
         };
 
         if (file.size > LARGE_FILE_THRESHOLD) {
-          await uploadMultipartS3(mainKey, file, mime, updatePct);
+          await uploadChunkedLargeFile(mainPath, file, mime, updatePct);
         } else {
-          await uploadSingleS3(mainKey, file, mime, updatePct);
+          await uploadSingleStandard(mainPath, file, mime, updatePct);
         }
       }
 
@@ -1016,11 +932,14 @@
     }
   }
 
-  // --- ÖNİZLEME, GALERİYE KAYDETME VE SİLME ---
-  async function fetchFileObj(file) {
+  async function fetchFileBlob(file) {
     const meta = parseFileMeta(file);
-    const signed = await signS3Request('GET', file.key);
-    const res = await fetch(signed.url, { headers: signed.headers });
+    const url = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(file.fileName)}`;
+    let res = await fetch(url, { headers: { 'Authorization': session.authToken } });
+    if (res.status === 401) {
+      await authorizeB2(session);
+      res = await fetch(url, { headers: { 'Authorization': session.authToken } });
+    }
     if (!res.ok) throw new Error('Dosya alınamadı (günlük 1 GB indirme kotası dolmuş olabilir).');
     const rawBlob = await res.blob();
     const typedBlob = new Blob([rawBlob], { type: meta.mime });
@@ -1034,12 +953,17 @@
 
     const content = document.getElementById('previewContent');
     content.innerHTML = '';
-    document.getElementById('previewTitle').textContent = `${meta.cleanName} (${formatSize(file.size)})`;
+    document.getElementById('previewTitle').textContent = `${meta.cleanName} (${formatSize(file.contentLength)})`;
 
     if (meta.mime.startsWith('video/')) {
       showStatus('Video akışı hazırlanıyor...');
       try {
-        const streamUrl = await getPresignedGetUrl(file.key, 3600);
+        const dlAuth = await b2ApiPost('b2_get_download_authorization', {
+          bucketId: session.bucketId,
+          fileNamePrefix: file.fileName,
+          validDurationInSeconds: 3600
+        });
+        const streamUrl = `${session.downloadUrl}/file/${encodeURIComponent(session.bucketName)}/${encodeB2Path(file.fileName)}?Authorization=${encodeURIComponent(dlAuth.authorizationToken)}`;
         const vid = document.createElement('video');
         vid.src = streamUrl;
         vid.controls = true;
@@ -1055,7 +979,7 @@
 
     showStatus('Orijinal dosya getiriliyor...');
     try {
-      const fileObj = await fetchFileObj(file);
+      const fileObj = await fetchFileBlob(file);
       activeFileObj = fileObj;
       if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
       activeBlobUrl = URL.createObjectURL(fileObj);
@@ -1081,15 +1005,16 @@
   async function saveActiveToGallery() {
     if (!activeFile) return;
     const btn = document.getElementById('saveGalleryBtn');
+    const wasAlreadyLoaded = Boolean(activeFileObj);
     try {
       if (!activeFileObj) {
         btn.disabled = true;
         btn.textContent = 'Orijinal dosya indiriliyor...';
-        activeFileObj = await fetchFileObj(activeFile);
+        activeFileObj = await fetchFileBlob(activeFile);
         if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
         activeBlobUrl = URL.createObjectURL(activeFileObj);
       }
-      triggerShareOrDownload([activeFileObj], activeBlobUrl);
+      await triggerShareOrDownload([activeFileObj], activeBlobUrl, !wasAlreadyLoaded);
     } catch (e) {
       alert(e.message);
     } finally {
@@ -1099,25 +1024,31 @@
   }
 
   async function batchSaveToGallery() {
-    if (selectedKeys.size === 0) return;
-    const targets = allFiles.filter(f => selectedKeys.has(f.key));
+    if (selectedIds.size === 0) return;
+    const targets = allFiles.filter(f => selectedIds.has(f.fileId));
     showStatus(`${targets.length} dosya galeri için hazırlanıyor...`);
     try {
       const fileObjs = [];
       for (const f of targets) {
-        fileObjs.push(await fetchFileObj(f));
+        fileObjs.push(await fetchFileBlob(f));
       }
       showStatus('');
       const fallbackUrl = URL.createObjectURL(fileObjs[0]);
-      triggerShareOrDownload(fileObjs, fallbackUrl);
+      await triggerShareOrDownload(fileObjs, fallbackUrl, true);
     } catch (e) {
       showStatus(e.message, true);
     }
   }
 
-  function triggerShareOrDownload(fileObjs, fallbackUrl) {
+  async function triggerShareOrDownload(fileObjs, fallbackUrl, delayedAfterFetch = false) {
     if (navigator.canShare && navigator.canShare({ files: fileObjs })) {
-      navigator.share({ files: fileObjs }).catch(() => {});
+      try {
+        await navigator.share({ files: fileObjs });
+      } catch (err) {
+        if (err.name === 'NotAllowedError' && delayedAfterFetch) {
+          alert('Dosya indirildi! Galeriye kaydetme menüsünü açmak için "Galeriye Kaydet / Paylaş" butonuna bir kez daha dokun.');
+        }
+      }
     } else {
       const a = document.createElement('a');
       a.href = fallbackUrl;
@@ -1128,18 +1059,12 @@
     }
   }
 
-  async function deleteS3Key(keyPath) {
-    const signed = await signS3Request('DELETE', keyPath);
-    const res = await fetch(signed.url, { method: 'DELETE', headers: signed.headers });
-    if (!res.ok && res.status !== 204) throw new Error(`Silme hatası (${res.status})`);
-  }
-
   async function deleteFileAndThumb(file) {
     const meta = parseFileMeta(file);
-    await deleteS3Key(file.key);
-    const thumbKey = thumbMap.get(meta.rawBase);
-    if (thumbKey) {
-      await deleteS3Key(thumbKey);
+    await b2ApiPost('b2_delete_file_version', { fileName: file.fileName, fileId: file.fileId });
+    const thumbFile = thumbMap.get(meta.rawBase);
+    if (thumbFile) {
+      await b2ApiPost('b2_delete_file_version', { fileName: thumbFile.fileName, fileId: thumbFile.fileId });
     }
   }
 
@@ -1154,15 +1079,15 @@
       showStatus('Dosya sunucudan kalıcı olarak silindi.');
       await loadFiles();
     } catch (e) {
-      alert(e.message);
+      alert('Silme hatası: ' + e.message);
     }
   }
 
   async function batchDeleteFiles() {
-    if (selectedKeys.size === 0) return;
-    if (!confirm(`Seçili ${selectedKeys.size} dosya sunucudan kalıcı olarak silinecek. Emin misin?`)) return;
+    if (selectedIds.size === 0) return;
+    if (!confirm(`Seçili ${selectedIds.size} dosya sunucudan kalıcı olarak silinecek. Emin misin?`)) return;
 
-    const targets = allFiles.filter(f => selectedKeys.has(f.key));
+    const targets = allFiles.filter(f => selectedIds.has(f.fileId));
     showStatus(`${targets.length} dosya siliniyor...`);
     try {
       for (const f of targets) {
@@ -1172,7 +1097,7 @@
       showStatus('Seçilen dosyalar temizlendi.');
       await loadFiles();
     } catch (e) {
-      showStatus(e.message, true);
+      showStatus('Silme hatası: ' + e.message, true);
     }
   }
 
