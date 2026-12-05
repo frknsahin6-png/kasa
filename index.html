@@ -24,7 +24,7 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; background: var(--bg); color: var(--text);
-      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 76px) 14px;
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 84px) 14px;
       min-height: 100vh;
     }
     .container { max-width: 560px; margin: 0 auto; }
@@ -51,19 +51,22 @@
     button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     button.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); }
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .top-actions { display: flex; gap: 6px; }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .mini-btn { width: auto; margin: 0; padding: 8px 11px; font-size: 12px; border-radius: 9px; }
     .bar-bg { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin: 8px 0 5px; }
     .bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.25s; }
     .bar-fill.upload { background: var(--primary); }
     .meta-row { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .inline-add { display: flex; gap: 6px; align-items: center; }
+    .inline-add input { flex: 1; min-width: 0; }
+    .inline-add button { width: auto; margin: 0; padding: 0 12px; height: 44px; font-size: 13px; white-space: nowrap; }
     .upload-box {
       border: 2px dashed var(--border); border-radius: 14px; padding: 18px 14px;
       text-align: center; cursor: pointer; background: rgba(59, 130, 246, 0.05);
     }
     .upload-box strong { display: block; font-size: 15px; margin-bottom: 4px; color: #93c5fd; }
-    .upload-box span { font-size: 12px; color: var(--muted); }
+    .upload-box span { font-size: 12px; color: var(--muted); display: block; line-height: 1.4; }
     .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
@@ -72,6 +75,9 @@
       white-space: nowrap; cursor: pointer;
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .toolbar-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .toolbar-row input { flex: 1; margin: 0; }
+    .toolbar-row select { width: auto; min-width: 112px; margin: 0; font-size: 13px; padding: 10px; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .tile {
       position: relative; aspect-ratio: 1 / 1; background: #060911;
@@ -87,8 +93,13 @@
     }
     .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .tile-badge {
-      position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.75);
+      position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.78);
       color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 600; z-index: 2;
+    }
+    .tile-folder-tag {
+      position: absolute; bottom: 5px; left: 5px; right: 5px; background: rgba(8,12,20,0.78);
+      color: #cbd5e1; font-size: 10px; padding: 2px 5px; border-radius: 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2;
     }
     .tile-name {
       font-size: 11px; color: var(--text); word-break: break-word;
@@ -102,18 +113,31 @@
       position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px);
       max-width: 536px; margin: 0 auto; background: #162033; border: 1px solid var(--border);
       border-radius: 14px; padding: 10px 12px; display: flex; align-items: center;
-      justify-content: space-between; gap: 8px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      justify-content: space-between; gap: 6px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.65);
     }
     .modal {
       position: fixed; inset: 0; background: rgba(4, 7, 13, 0.95);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
       padding: 16px; z-index: 99;
     }
+    .modal.top-layer { z-index: 130; background: rgba(4, 7, 13, 0.92); }
     .modal-box { width: 100%; max-width: 440px; text-align: center; }
-    .modal img, .modal video { max-width: 100%; max-height: 62vh; border-radius: 12px; background: #000; }
+    .modal-card {
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; text-align: left;
+    }
+    .modal img, .modal video { max-width: 100%; max-height: 58vh; border-radius: 12px; background: #000; }
     .modal-title { font-size: 13px; color: var(--muted); margin: 10px 0 12px; word-break: break-all; }
+    .modal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .modal-nav button { margin-top: 0; padding: 9px 12px; font-size: 13px; width: auto; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .modal-actions .full { grid-column: span 2; }
+    .folder-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .folder-pill {
+      padding: 7px 12px; border-radius: 9px; font-size: 13px; background: var(--card-2);
+      color: var(--text); border: 1px solid var(--border); cursor: pointer;
+    }
+    .folder-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   </style>
 </head>
 <body>
@@ -179,24 +203,21 @@
       <div class="row-2">
         <div>
           <label style="margin-top:0;">Hedef Klasör</label>
-          <select id="folderSelect" onchange="toggleCustomFolder()">
-            <option value="Genel">Genel</option>
-            <option value="Fotograflar">Fotoğraflar</option>
-            <option value="Belgeler">Belgeler</option>
-            <option value="Ozel">Özel</option>
-            <option value="__new__">+ Yeni Klasör...</option>
-          </select>
+          <select id="folderSelect" onchange="onFolderSelectChange()"></select>
         </div>
         <div id="customFolderWrap" class="hidden">
           <label style="margin-top:0;">Yeni Klasör Adı</label>
-          <input type="text" id="customFolderInput" placeholder="Örn: Tatil2026" />
+          <div class="inline-add">
+            <input type="text" id="customFolderInput" placeholder="Örn: Glns" onkeyup="if(event.key==='Enter') confirmNewFolder()" />
+            <button type="button" onclick="confirmNewFolder()">Ekle</button>
+          </div>
         </div>
       </div>
 
       <input type="file" id="fileInput" multiple class="hidden" onchange="uploadFiles(this.files)" />
       <div class="upload-box" onclick="document.getElementById('fileInput').click()">
         <strong>+ Fotoğraf, Video veya Dosya Seç</strong>
-        <span>Orijinal kalitede yüklenir (Seçenekler'den "Mevcut" seç)</span>
+        <span>Orijinal kalitede paralel yüklenir • Tek seferde en fazla 30–50 dosya önerilir</span>
       </div>
 
       <div id="uploadProgressWrap" class="hidden" style="margin-top:10px;">
@@ -213,12 +234,21 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;">
         <strong style="font-size:15px;">Dosyalar (<span id="fileCount">0</span>)</strong>
         <div class="top-actions">
+          <button id="selectAllBtn" type="button" class="secondary mini-btn hidden" onclick="toggleSelectAll()">Tümünü Seç</button>
           <button id="selectModeBtn" type="button" class="secondary mini-btn" onclick="toggleSelectMode()">Seç</button>
           <button type="button" class="secondary mini-btn" onclick="loadFiles()">Yenile</button>
         </div>
       </div>
 
-      <input type="text" id="searchInput" placeholder="Dosya adı ara..." oninput="renderGallery()" style="margin-bottom:10px;" />
+      <div class="toolbar-row">
+        <input type="text" id="searchInput" placeholder="Dosya adı ara..." oninput="renderGallery()" />
+        <select id="sortSelect" onchange="renderGallery()">
+          <option value="newest">En Yeni</option>
+          <option value="oldest">En Eski</option>
+          <option value="largest">En Büyük</option>
+        </select>
+      </div>
+
       <div id="folderChips" class="chips"></div>
       <div id="galleryGrid" class="grid"></div>
       <p id="emptyMsg" class="sub hidden" style="text-align:center;margin:14px 0 4px;">Gösterilecek dosya bulunamadı.</p>
@@ -229,22 +259,44 @@
 
 <!-- TOPLU İŞLEM ALT ÇUBUĞU -->
 <div id="batchBar" class="batch-bar hidden">
-  <span id="batchCountLabel" style="font-size:13px;font-weight:600;">0 seçili</span>
+  <span id="batchCountLabel" style="font-size:12px;font-weight:600;white-space:nowrap;">0 seçili</span>
   <div class="top-actions">
-    <button type="button" class="mini-btn" onclick="batchSaveToGallery()">📲 Galeriye Kaydet</button>
+    <button type="button" class="secondary mini-btn" onclick="openMoveModal('batch')">📁 Taşı</button>
+    <button type="button" class="mini-btn" onclick="batchSaveToGallery()">📲 Kaydet</button>
     <button type="button" class="danger mini-btn" onclick="batchDeleteFiles()">Sil</button>
   </div>
 </div>
 
-<!-- ÖNİZLEME VE GALERİYE KAYDETME PENCERESİ -->
+<!-- ÖNİZLEME VE İŞLEM PENCERESİ -->
 <div id="previewModal" class="modal hidden">
   <div class="modal-box">
+    <div class="modal-nav">
+      <button id="prevFileBtn" type="button" class="secondary" onclick="navigatePreview(-1)">‹ Önceki</button>
+      <span id="previewCounter" style="font-size:12px;color:var(--muted);">1 / 1</span>
+      <button id="nextFileBtn" type="button" class="secondary" onclick="navigatePreview(1)">Sonraki ›</button>
+    </div>
     <div id="previewContent"></div>
     <div id="previewTitle" class="modal-title"></div>
     <div class="modal-actions">
       <button id="saveGalleryBtn" type="button" class="full" onclick="saveActiveToGallery()">📲 Galeriye Kaydet / Paylaş</button>
+      <button type="button" class="secondary" onclick="openMoveModal('single')">📁 Klasöre Taşı</button>
       <button type="button" class="danger" onclick="deleteActiveFile()">Sunucudan Sil</button>
-      <button type="button" class="secondary" onclick="closePreview()">Kapat</button>
+      <button type="button" class="secondary full" onclick="closePreview()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- KLASÖRE TAŞIMA PENCERESİ -->
+<div id="moveModal" class="modal top-layer hidden">
+  <div class="modal-card">
+    <h1 style="font-size:17px;margin-bottom:4px;">📁 Hedef Klasör Seç</h1>
+    <p id="moveSubtitle" class="sub" style="margin-bottom:10px;">Dosyaların taşınacağı klasörü seç veya yeni ad yaz.</p>
+    <div id="moveFolderPills" class="folder-pills"></div>
+    <label>Klasör Adı</label>
+    <input type="text" id="moveTargetInput" placeholder="Örn: Glns" />
+    <div class="modal-actions" style="margin-top:14px;">
+      <button id="confirmMoveBtn" type="button" onclick="confirmMoveFiles()">Buraya Taşı</button>
+      <button type="button" class="secondary" onclick="closeMoveModal()">Vazgeç</button>
     </div>
   </div>
 </div>
@@ -253,9 +305,11 @@
   const CHUNK_SIZE = 10 * 1024 * 1024;
   const LARGE_FILE_THRESHOLD = 20 * 1024 * 1024;
   const MAX_FREE_BYTES = 10 * 1024 * 1024 * 1024;
+  const DEFAULT_FOLDERS = ['Genel', 'Fotograflar', 'Belgeler', 'Ozel'];
 
   let session = null;
   let allFiles = [];
+  let currentFilteredFiles = [];
   let totalUsedBytes = 0;
   let thumbMap = new Map();
   let thumbBlobCache = new Map();
@@ -266,6 +320,7 @@
   let activeFile = null;
   let activeFileObj = null;
   let activeBlobUrl = null;
+  let moveMode = 'single';
   let idleTimer = null;
   let isUploading = false;
 
@@ -277,7 +332,7 @@
         loadThumbImage(img);
       }
     });
-  }, { rootMargin: '180px' });
+  }, { rootMargin: '200px' });
 
   window.onload = () => {
     generateAppIcon();
@@ -334,18 +389,103 @@
     document.getElementById('restoreBox').classList.toggle('hidden');
   }
 
-  function toggleCustomFolder() {
+  function getSavedCustomFolders() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('vault_custom_folders') || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function persistCustomFolder(name) {
+    if (!name) return;
+    const list = getSavedCustomFolders();
+    if (!list.some(f => f.toLowerCase() === name.toLowerCase())) {
+      list.push(name);
+      localStorage.setItem('vault_custom_folders', JSON.stringify(list));
+    }
+  }
+
+  function sanitizeFolderName(raw) {
+    const cleaned = (raw || '').trim().replace(/[\/\\]+/g, '-').replace(/^\.+|\.+$/g, '');
+    if (!cleaned) return 'Genel';
+    const existing = getAllFolderNames().find(f => f.toLowerCase() === cleaned.toLowerCase());
+    return existing || cleaned;
+  }
+
+  function getAllFolderNames() {
+    const map = new Map();
+    DEFAULT_FOLDERS.forEach(f => map.set(f.toLowerCase(), f));
+    getSavedCustomFolders().forEach(f => {
+      if (f && !map.has(f.toLowerCase())) map.set(f.toLowerCase(), f);
+    });
+    allFiles.forEach(file => {
+      const f = parseFileMeta(file).folder;
+      if (!map.has(f.toLowerCase())) map.set(f.toLowerCase(), f);
+    });
+    return Array.from(map.values());
+  }
+
+  function rebuildTargetFolderSelect(preferredFolder = null) {
+    const select = document.getElementById('folderSelect');
+    const prevValue = preferredFolder || localStorage.getItem('vault_last_folder') || select.value || 'Genel';
+    const folders = getAllFolderNames();
+
+    select.innerHTML = '';
+    folders.forEach(folder => {
+      const opt = document.createElement('option');
+      opt.value = folder;
+      opt.textContent = folder;
+      select.appendChild(opt);
+    });
+
+    const newOpt = document.createElement('option');
+    newOpt.value = '__new__';
+    newOpt.textContent = '+ Yeni Klasör...';
+    select.appendChild(newOpt);
+
+    const matched = folders.find(f => f.toLowerCase() === prevValue.toLowerCase());
+    select.value = matched || 'Genel';
+    onFolderSelectChange();
+  }
+
+  function onFolderSelectChange() {
     const val = document.getElementById('folderSelect').value;
-    document.getElementById('customFolderWrap').classList.toggle('hidden', val !== '__new__');
+    const isNew = val === '__new__';
+    document.getElementById('customFolderWrap').classList.toggle('hidden', !isNew);
+    if (isNew) {
+      setTimeout(() => document.getElementById('customFolderInput').focus(), 50);
+    } else {
+      localStorage.setItem('vault_last_folder', val);
+    }
+  }
+
+  function confirmNewFolder() {
+    const raw = document.getElementById('customFolderInput').value.trim();
+    if (!raw) {
+      showStatus('Klasör adı yazmalısın.', true);
+      return;
+    }
+    const folder = sanitizeFolderName(raw);
+    persistCustomFolder(folder);
+    localStorage.setItem('vault_last_folder', folder);
+    document.getElementById('customFolderInput').value = '';
+    rebuildTargetFolderSelect(folder);
+    showStatus(`"${folder}" klasörü eklendi ve hedef klasör olarak seçildi.`);
   }
 
   function getTargetFolder() {
     const val = document.getElementById('folderSelect').value;
     if (val === '__new__') {
-      const custom = document.getElementById('customFolderInput').value.trim().replace(/[\/\\]/g, '-');
-      return custom || 'Genel';
+      const custom = sanitizeFolderName(document.getElementById('customFolderInput').value);
+      persistCustomFolder(custom);
+      localStorage.setItem('vault_last_folder', custom);
+      return custom;
     }
-    return val;
+    const clean = sanitizeFolderName(val);
+    persistCustomFolder(clean);
+    return clean;
   }
 
   function wrapProxy(targetUrl, proxyBase) {
@@ -592,6 +732,7 @@
   function lockVault() {
     session = null;
     allFiles = [];
+    currentFilteredFiles = [];
     selectMode = false;
     selectedIds.clear();
     updateBatchBar();
@@ -599,6 +740,7 @@
     thumbBlobCache.forEach(url => URL.revokeObjectURL(url));
     thumbBlobCache.clear();
     closePreview();
+    closeMoveModal();
     clearTimeout(idleTimer);
     show('lockView');
   }
@@ -610,7 +752,7 @@
     }
   }
 
-  async function loadFiles() {
+  async function loadFiles(preferredFolder = null) {
     showStatus('Sunucu taranıyor...');
     try {
       let rawFiles = [];
@@ -641,8 +783,9 @@
       document.getElementById('quotaLabel').textContent = `${formatSize(totalUsedBytes)} / 10 GB (%${pct})`;
       document.getElementById('quotaFill').style.width = `${pct}%`;
 
-      allFiles = userFiles.reverse();
+      allFiles = userFiles;
       document.getElementById('fileCount').textContent = allFiles.length;
+      rebuildTargetFolderSelect(preferredFolder);
       buildFolderChips();
       renderGallery();
       showStatus('');
@@ -665,18 +808,25 @@
   }
 
   function buildFolderChips() {
-    const folders = new Set(['Tümü']);
-    allFiles.forEach(f => folders.add(parseFileMeta(f).folder));
-    if (!folders.has(activeFolderFilter)) activeFolderFilter = 'Tümü';
+    const counts = new Map();
+    counts.set('Tümü', allFiles.length);
+    allFiles.forEach(f => {
+      const folder = parseFileMeta(f).folder;
+      counts.set(folder, (counts.get(folder) || 0) + 1);
+    });
+
+    if (!counts.has(activeFolderFilter)) activeFolderFilter = 'Tümü';
 
     const chipsEl = document.getElementById('folderChips');
     chipsEl.innerHTML = '';
-    folders.forEach(folder => {
+    counts.forEach((count, folder) => {
       const chip = document.createElement('div');
       chip.className = 'chip' + (folder === activeFolderFilter ? ' active' : '');
-      chip.textContent = folder;
+      chip.textContent = `${folder} (${count})`;
       chip.onclick = () => {
         activeFolderFilter = folder;
+        selectedIds.clear();
+        updateBatchBar();
         buildFolderChips();
         renderGallery();
       };
@@ -688,17 +838,38 @@
     selectMode = !selectMode;
     selectedIds.clear();
     document.getElementById('selectModeBtn').textContent = selectMode ? 'İptal' : 'Seç';
+    document.getElementById('selectAllBtn').classList.toggle('hidden', !selectMode);
+    updateBatchBar();
+    renderGallery();
+  }
+
+  function toggleSelectAll() {
+    if (!selectMode) return;
+    const allSelected = currentFilteredFiles.length > 0 && currentFilteredFiles.every(f => selectedIds.has(f.fileId));
+    if (allSelected) {
+      selectedIds.clear();
+    } else {
+      currentFilteredFiles.forEach(f => selectedIds.add(f.fileId));
+    }
     updateBatchBar();
     renderGallery();
   }
 
   function updateBatchBar() {
     const bar = document.getElementById('batchBar');
-    if (!selectMode || selectedIds.size === 0) {
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    if (!selectMode) {
+      bar.classList.add('hidden');
+      return;
+    }
+    const allSelected = currentFilteredFiles.length > 0 && currentFilteredFiles.every(f => selectedIds.has(f.fileId));
+    selectAllBtn.textContent = allSelected ? 'Seçimi Kaldır' : 'Tümünü Seç';
+
+    if (selectedIds.size === 0) {
       bar.classList.add('hidden');
     } else {
       bar.classList.remove('hidden');
-      document.getElementById('batchCountLabel').textContent = `${selectedIds.size} dosya seçili`;
+      document.getElementById('batchCountLabel').textContent = `${selectedIds.size} seçili`;
     }
   }
 
@@ -706,14 +877,24 @@
     const grid = document.getElementById('galleryGrid');
     const emptyMsg = document.getElementById('emptyMsg');
     const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const sortBy = document.getElementById('sortSelect').value;
     grid.innerHTML = '';
 
-    const filtered = allFiles.filter(f => {
+    let filtered = allFiles.filter(f => {
       const meta = parseFileMeta(f);
       const matchFolder = activeFolderFilter === 'Tümü' || meta.folder === activeFolderFilter;
       const matchQuery = !query || meta.cleanName.toLowerCase().includes(query);
       return matchFolder && matchQuery;
     });
+
+    if (sortBy === 'newest') {
+      filtered = [...filtered].reverse();
+    } else if (sortBy === 'largest') {
+      filtered = [...filtered].sort((a, b) => b.contentLength - a.contentLength);
+    }
+
+    currentFilteredFiles = filtered;
+    updateBatchBar();
 
     if (filtered.length === 0) {
       emptyMsg.classList.remove('hidden');
@@ -756,6 +937,13 @@
         tile.appendChild(badge);
       }
 
+      if (activeFolderFilter === 'Tümü' && meta.folder !== 'Genel') {
+        const fTag = document.createElement('div');
+        fTag.className = 'tile-folder-tag';
+        fTag.textContent = meta.folder;
+        tile.appendChild(fTag);
+      }
+
       grid.appendChild(tile);
     });
   }
@@ -778,8 +966,7 @@
     } catch (_) {}
   }
 
-  async function createThumbnailBlob(file, mime) {
-    if (!mime.startsWith('image/')) return null;
+  async function createImageThumbnail(file) {
     try {
       let bitmap;
       try {
@@ -800,6 +987,64 @@
     } catch (_) {
       return null;
     }
+  }
+
+  function createVideoThumbnail(file) {
+    return new Promise(resolve => {
+      const url = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      video.muted = true;
+      video.playsInline = true;
+
+      let settled = false;
+      const finish = (blob) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        URL.revokeObjectURL(url);
+        resolve(blob);
+      };
+
+      const timer = setTimeout(() => finish(null), 2500);
+
+      video.onloadedmetadata = () => {
+        try {
+          video.currentTime = Math.min(0.5, (video.duration || 1) * 0.1);
+        } catch (_) {
+          finish(null);
+        }
+      };
+
+      video.onseeked = () => {
+        try {
+          if (!video.videoWidth || !video.videoHeight) return finish(null);
+          const maxDim = 320;
+          const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+          const w = Math.max(1, Math.round(video.videoWidth * scale));
+          const h = Math.max(1, Math.round(video.videoHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+          canvas.toBlob(b => finish(b), 'image/jpeg', 0.68);
+        } catch (_) {
+          finish(null);
+        }
+      };
+
+      video.onerror = () => finish(null);
+      video.src = url;
+    });
+  }
+
+  async function createThumbnailBlob(file, mime) {
+    if (mime.startsWith('image/')) return createImageThumbnail(file);
+    if (mime.startsWith('video/')) return createVideoThumbnail(file);
+    return null;
   }
 
   function xhrPostBinary(url, headers, body, onProgress) {
@@ -890,11 +1135,30 @@
     }
   }
 
+  async function uploadOneItem(file, folder, onSingleProgress) {
+    const mime = getMimeType(file.name, file.type);
+    const randId = Math.random().toString(36).slice(2, 6);
+    const baseName = `${Date.now()}_${randId}_${file.name}`;
+    const mainPath = `albums/${folder}/${baseName}`;
+
+    const thumbBlob = await createThumbnailBlob(file, mime);
+    if (thumbBlob) {
+      await uploadSingleStandard(`.thumbs/${baseName}.jpg`, thumbBlob, 'image/jpeg', null);
+    }
+
+    if (file.size > LARGE_FILE_THRESHOLD) {
+      await uploadChunkedLargeFile(mainPath, file, mime, onSingleProgress);
+    } else {
+      await uploadSingleStandard(mainPath, file, mime, onSingleProgress);
+    }
+  }
+
   async function uploadFiles(fileList) {
     if (!fileList || fileList.length === 0) return;
 
+    const files = Array.from(fileList);
     let batchBytes = 0;
-    for (let i = 0; i < fileList.length; i++) batchBytes += fileList[i].size;
+    files.forEach(f => batchBytes += f.size);
     if (totalUsedBytes + batchBytes > MAX_FREE_BYTES) {
       showStatus('Seçilen dosyalar 10 GB ücretsiz alan sınırını aşıyor!', true);
       return;
@@ -914,39 +1178,48 @@
     }
 
     progWrap.classList.remove('hidden');
+    fill.style.width = '0%';
+    pctLabel.textContent = '0%';
+    fileLabel.textContent = `0 / ${files.length} tamamlandı`;
 
     try {
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        const mime = getMimeType(file.name, file.type);
-        const randId = Math.random().toString(36).slice(2, 6);
-        const baseName = `${Date.now()}_${randId}_${file.name}`;
-        const mainPath = `albums/${folder}/${baseName}`;
+      const smallFiles = files.filter(f => f.size <= LARGE_FILE_THRESHOLD);
+      const largeFiles = files.filter(f => f.size > LARGE_FILE_THRESHOLD);
+      let completedCount = 0;
 
-        fileLabel.textContent = `(${i + 1}/${fileList.length}) ${file.name}`;
-        fill.style.width = '0%';
-        pctLabel.textContent = '0%';
+      const updateOverall = (extraFraction = 0) => {
+        const pct = Math.min(100, Math.round(((completedCount + extraFraction) / files.length) * 100));
+        fill.style.width = pct + '%';
+        pctLabel.textContent = pct + '%';
+        fileLabel.textContent = `${completedCount} / ${files.length} tamamlandı ("${folder}")`;
+      };
 
-        const thumbBlob = await createThumbnailBlob(file, mime);
-        if (thumbBlob) {
-          await uploadSingleStandard(`.thumbs/${baseName}.jpg`, thumbBlob, 'image/jpeg', null);
+      let cursor = 0;
+      const concurrency = Math.min(3, smallFiles.length);
+      const workers = Array.from({ length: concurrency }, async () => {
+        while (cursor < smallFiles.length) {
+          const idx = cursor++;
+          const file = smallFiles[idx];
+          await uploadOneItem(file, folder, null);
+          completedCount++;
+          updateOverall(0);
         }
+      });
+      await Promise.all(workers);
 
-        const updatePct = pct => {
-          fill.style.width = pct + '%';
-          pctLabel.textContent = pct + '%';
-        };
-
-        if (file.size > LARGE_FILE_THRESHOLD) {
-          await uploadChunkedLargeFile(mainPath, file, mime, updatePct);
-        } else {
-          await uploadSingleStandard(mainPath, file, mime, updatePct);
-        }
+      for (const file of largeFiles) {
+        fileLabel.textContent = `Büyük dosya yükleniyor: ${file.name}`;
+        await uploadOneItem(file, folder, (singlePct) => {
+          updateOverall(singlePct / 100);
+        });
+        completedCount++;
+        updateOverall(0);
       }
 
       document.getElementById('fileInput').value = '';
-      showStatus(`${fileList.length} dosya orijinal kalitede "${folder}" klasörüne aktarıldı!`);
-      await loadFiles();
+      document.getElementById('customFolderInput').value = '';
+      showStatus(`${files.length} dosya orijinal kalitede "${folder}" klasörüne aktarıldı!`);
+      await loadFiles(folder);
     } catch (err) {
       showStatus(`Yükleme hatası: ${err.message}`, true);
     } finally {
@@ -971,6 +1244,23 @@
     return new File([typedBlob], meta.cleanName, { type: meta.mime });
   }
 
+  function updatePreviewNav() {
+    const idx = currentFilteredFiles.findIndex(f => f.fileId === activeFile.fileId);
+    const total = currentFilteredFiles.length;
+    document.getElementById('previewCounter').textContent = idx >= 0 ? `${idx + 1} / ${total}` : '';
+    document.getElementById('prevFileBtn').disabled = idx <= 0;
+    document.getElementById('nextFileBtn').disabled = idx < 0 || idx >= total - 1;
+  }
+
+  function navigatePreview(delta) {
+    if (!activeFile) return;
+    const idx = currentFilteredFiles.findIndex(f => f.fileId === activeFile.fileId);
+    const nextIdx = idx + delta;
+    if (nextIdx >= 0 && nextIdx < currentFilteredFiles.length) {
+      openFile(currentFilteredFiles[nextIdx]);
+    }
+  }
+
   async function openFile(file) {
     const meta = parseFileMeta(file);
     activeFile = file;
@@ -978,7 +1268,8 @@
 
     const content = document.getElementById('previewContent');
     content.innerHTML = '';
-    document.getElementById('previewTitle').textContent = `${meta.cleanName} (${formatSize(file.contentLength)})`;
+    document.getElementById('previewTitle').textContent = `${meta.cleanName} • Klasör: ${meta.folder} (${formatSize(file.contentLength)})`;
+    updatePreviewNav();
 
     if (meta.mime.startsWith('video/')) {
       showStatus('Video akışı hazırlanıyor...');
@@ -1024,6 +1315,94 @@
       showStatus('');
     } catch (e) {
       showStatus(e.message, true);
+    }
+  }
+
+  function openMoveModal(mode) {
+    moveMode = mode;
+    const targets = mode === 'single'
+      ? (activeFile ? [activeFile] : [])
+      : allFiles.filter(f => selectedIds.has(f.fileId));
+
+    if (targets.length === 0) return;
+
+    document.getElementById('moveSubtitle').textContent = `${targets.length} dosya taşınacak. Aşağıdan seç veya yeni klasör adı yaz:`;
+    const pillsEl = document.getElementById('moveFolderPills');
+    const inputEl = document.getElementById('moveTargetInput');
+    pillsEl.innerHTML = '';
+
+    const folders = getAllFolderNames();
+    folders.forEach(folder => {
+      const pill = document.createElement('div');
+      pill.className = 'folder-pill';
+      pill.textContent = folder;
+      pill.onclick = () => {
+        inputEl.value = folder;
+        document.querySelectorAll('.folder-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+      };
+      pillsEl.appendChild(pill);
+    });
+
+    inputEl.value = '';
+    document.getElementById('moveModal').classList.remove('hidden');
+  }
+
+  function closeMoveModal() {
+    document.getElementById('moveModal').classList.add('hidden');
+  }
+
+  async function confirmMoveFiles() {
+    const rawTarget = document.getElementById('moveTargetInput').value.trim();
+    if (!rawTarget) {
+      alert('Hedef klasör seç veya yeni bir klasör adı yaz.');
+      return;
+    }
+    const targetFolder = sanitizeFolderName(rawTarget);
+    persistCustomFolder(targetFolder);
+    const targets = moveMode === 'single'
+      ? (activeFile ? [activeFile] : [])
+      : allFiles.filter(f => selectedIds.has(f.fileId));
+
+    if (targets.length === 0) return;
+
+    const btn = document.getElementById('confirmMoveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Taşınıyor...';
+
+    try {
+      let movedCount = 0;
+      for (const file of targets) {
+        const meta = parseFileMeta(file);
+        if (meta.folder === targetFolder) continue;
+
+        const newPath = `albums/${targetFolder}/${meta.rawBase}`;
+        await b2ApiPost('b2_copy_file', {
+          sourceFileId: file.fileId,
+          fileName: newPath,
+          metadataDirective: 'COPY'
+        });
+        await b2ApiPost('b2_delete_file_version', {
+          fileName: file.fileName,
+          fileId: file.fileId
+        });
+        movedCount++;
+      }
+
+      closeMoveModal();
+      if (moveMode === 'single') {
+        closePreview();
+      } else {
+        toggleSelectMode();
+      }
+
+      showStatus(`${movedCount} dosya "${targetFolder}" klasörüne taşındı.`);
+      await loadFiles(targetFolder);
+    } catch (e) {
+      alert('Taşıma hatası: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Buraya Taşı';
     }
   }
 
